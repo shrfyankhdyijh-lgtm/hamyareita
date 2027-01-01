@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.contrib.auth import get_user_model
 from rest_framework.test import APIClient
 
+from sales.models import Order
 from sales.tests.utils import CUSTOMERS_URL, ORDERS_URL, PRODUCTS_URL, SUMMARY_URL, SalesApiTestCase
 
 User = get_user_model()
@@ -107,3 +108,71 @@ class OwnershipIsolationTests(SalesApiTestCase):
 
         order_b.refresh_from_db()
         self.assertEqual(order_b.product_id, product_b.id)
+
+
+class QueryScopingAndHardeningTests(SalesApiTestCase):
+    """
+    سخت‌سازی API: فیلتر/جست‌وجو، صفحه‌بندی و مرتب‌سازی فقط روی دادهٔ مالک
+    و با مقادیر مجاز کار می‌کنند؛ مقادیر ناشناخته رد می‌شوند.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.product_a = self.make_product(owner=self.user_a, name="کالای محرمانه الف")
+        self.order_a = self.make_order(
+            owner=self.user_a, customer_name="مشتری محرمانه", phone="09120000001"
+        )
+
+    def test_search_never_leaks_other_users_data(self):
+        for url in (PRODUCTS_URL, ORDERS_URL, CUSTOMERS_URL):
+            with self.subTest(url=url):
+                response = self.client_b.get(url, {"q": "محرمانه"})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.data["count"], 0)
+                self.assertEqual(response.data["results"], [])
+
+    def test_product_filter_of_other_user_returns_empty_list(self):
+        response = self.client_b.get(ORDERS_URL, {"product": self.product_a.id})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 0)
+
+    def test_invalid_order_filter_values_are_rejected(self):
+        cases = [{"status": "unknown"}, {"product": "abc"}, {"ordering": "owner"}]
+        for params in cases:
+            with self.subTest(params=params):
+                response = self.client.get(ORDERS_URL, params)
+                self.assertEqual(response.status_code, 400, response.data)
+                self.assertEqual(response.data["code"], "validation_error")
+
+    def test_invalid_is_active_filter_is_rejected(self):
+        response = self.client.get(PRODUCTS_URL, {"is_active": "maybe"})
+        self.assertEqual(response.status_code, 400, response.data)
+        self.assertEqual(response.data["code"], "validation_error")
+
+    def test_page_size_is_limited_to_maximum(self):
+        for index in range(120):
+            self.make_order(customer_name=f"مشتری {index}")
+        response = self.client.get(ORDERS_URL, {"page_size": 1000})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 121)
+        self.assertEqual(len(response.data["results"]), 100)
+
+    def test_summary_and_customers_are_owner_scoped(self):
+        self.make_order(
+            owner=self.user_b,
+            customer_name="مشتری ب",
+            status=Order.Status.DONE,
+            unit_price_snapshot=Decimal("4000"),
+            quantity=1,
+        )
+
+        response_b = self.client_b.get(SUMMARY_URL)
+        self.assertEqual(response_b.data["counts"]["total"], 1)
+        self.assertEqual(response_b.data["revenue"]["completed_total"], "4000")
+
+        response_a = self.client.get(SUMMARY_URL)
+        self.assertEqual(response_a.data["counts"]["total"], 1)
+        self.assertEqual(response_a.data["revenue"]["completed_total"], "0")  # سفارش الف «جدید» است
+
+        self.assertEqual(self.client_b.get(CUSTOMERS_URL, {"q": "مشتری ب"}).data["count"], 1)
+        self.assertEqual(self.client_b.get(CUSTOMERS_URL, {"q": "محرمانه"}).data["count"], 0)

@@ -13,8 +13,9 @@
 import datetime
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -51,12 +52,29 @@ class Command(BaseCommand):
             action="store_true",
             help="حذف محصول/سفارش‌های قبلی همین کاربر نمونه و ساخت داده تازه",
         )
+        parser.add_argument(
+            "--force",
+            action="store_true",
+            help=(
+                "اجرای --reset را در حالت DEBUG=False (محیط واقعی) تأیید می‌کند. "
+                "بدون این پرچم، اجرای مخرب --reset در محیط واقعی متوقف می‌شود."
+            ),
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
         username = options["username"]
         password = options["password"]
         order_count = max(1, options["orders"])
+
+        # این دستور ابزار توسعه است؛ در محیط واقعی (DEBUG=False) اجرای مخرب
+        # --reset فقط با تأیید صریح کارفرما (--force) مجاز است.
+        if options["reset"] and not settings.DEBUG and not options["force"]:
+            raise CommandError(
+                "اجرای `seed_demo --reset` در حالت DEBUG=False (محیط واقعی) مجاز نیست، "
+                "چون دادهٔ موجود کاربر نمونه را حذف می‌کند. برای تأیید صریح از `--force` "
+                "استفاده کنید."
+            )
 
         user, created_user = User.objects.get_or_create(username=username)
         if created_user:

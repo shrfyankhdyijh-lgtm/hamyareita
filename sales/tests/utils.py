@@ -109,15 +109,26 @@ class SalesApiTestCase(TestCase):
     # ---------------------------------------------- کمکی‌های ماه/بازهٔ مصرف
     @staticmethod
     def previous_period_start():
-        from django.utils import timezone
+        """شروع ماه شمسی قبلی نسبت به بازهٔ جاری."""
+        from subscriptions.periods import current_period_start, period_start_for
 
-        first_of_this_month = timezone.localdate().replace(day=1)
-        return (first_of_this_month - datetime.timedelta(days=1)).replace(day=1)
+        return period_start_for(current_period_start() - datetime.timedelta(days=1))
 
     @staticmethod
-    def backdate_orders(queryset, day):
-        """انتقال زمان ثبت سفارش‌ها به گذشته (created_at با auto_now_add پر می‌شود)."""
+    def backdate_orders(queryset, when):
+        """
+        انتقال زمان ثبت سفارش‌ها به گذشته (created_at با auto_now_add پر می‌شود).
+        `when` می‌تواند `date` باشد (ساعت ۱۲ همان روز) یا `datetime` دقیق.
+        """
         from django.utils import timezone
 
-        naive = datetime.datetime.combine(day, datetime.time(hour=12))
-        queryset.update(created_at=timezone.make_aware(naive, timezone.get_current_timezone()))
+        if isinstance(when, datetime.datetime):
+            aware = (
+                when
+                if timezone.is_aware(when)
+                else timezone.make_aware(when, timezone.get_current_timezone())
+            )
+        else:
+            naive = datetime.datetime.combine(when, datetime.time(hour=12))
+            aware = timezone.make_aware(naive, timezone.get_current_timezone())
+        queryset.update(created_at=aware)

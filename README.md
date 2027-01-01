@@ -138,10 +138,14 @@ GET                /api/v1/sales/summary/
 python manage.py seed_demo                 # کاربر demo / رمز demo12345
 python manage.py seed_demo --orders 10    # تعداد سفارش نمونه
 python manage.py seed_demo --reset        # پاک‌کردن دادهٔ همان کاربر نمونه
+python manage.py seed_demo --reset --force  # اجبار --reset در حالت DEBUG=False
 ```
 
 این ورود آزمایشی توسعه است و ادعای تأیید حساب ایتا نیست؛ ورود واقعی برنامک کار فاز بعد است.
 یادداشت مطالعهٔ مستندات برنامک ایتا در `docs/eitaa_miniapp_notes.md` است.
+
+در حالت `DEBUG=False` (محیط واقعی) اجرای `--reset` بدون پرچم تأیید `--force` با
+خطای `CommandError` متوقف می‌شود، چون دادهٔ موجود کاربر نمونه را حذف می‌کند.
 
 ## ناوبری پایین مشترک
 
@@ -276,8 +280,28 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
 - **دامنهٔ فاز جاری**: فقط بخش فروش مدل/API دارد. مدل‌های `ContentGeneration`،
   `CollaborationOpportunity`، `CollaborationRequest` و `Notification` به فازهای بعد
   موکول شده‌اند؛ احراز هویت ایتا، پرداخت، اتصال واقعی ایتا و AI واقعی هم پیاده نشده‌اند.
-- **بازهٔ مصرف پلن**: در حال حاضر بر مبنای تقویم میلادی است
-  (`subscriptions/periods.py` نقطهٔ واحد تعریف بازه). اگر بازهٔ «ماه شمسی» تأیید شود،
-  فقط همان ماژول تغییر می‌کند.
+- **بازهٔ مصرف پلن**: بر مبنای **ماه شمسی** و ساعت محلی `Asia/Tehran` است
+  (`subscriptions/periods.py` نقطهٔ واحد تعریف بازه؛ تبدیل تقویم با `jdatetime`).
+  شمارش سقف ماهانه از `created_at` سفارش‌های بازهٔ جاری انجام می‌شود.
 - **تصویر محصول**: `ImageField` است و اعتبارسنجی نوع/حجم در سرور انجام می‌شود؛ برای
   همین مورد `Pillow` به `requirements.txt` اضافه شده است.
+
+## قبل از انتشار (چک‌لیست)
+
+موارد زیر عمداً در این فاز تغییر نکرده‌اند و باید پیش از انتشار واقعی برنامک در ایتا
+انجام شوند (مستند `eitaa_docs/`):
+
+- **بارگذاری در iframe وب ایتا**: نسخهٔ وب ایتا برنامک را داخل `<iframe>` بارگذاری
+  می‌کند؛ پس هدر `X-Frame-Options` نباید مانع شود و باید `CSP frame-ancestors` مناسب
+  تنظیم شود (مرجع: `eitaa_docs/22_display_on_web.md` و `eitaa_docs/35_web_notice.md`).
+  **در حال حاضر** در `config/settings.py` برای حالت `DEBUG=False` مقدار
+  `X_FRAME_OPTIONS = "DENY"` تنظیم شده است؛ این مقدار برای اجرای داخل iframe ایتا
+  نامناسب است و **در فاز انتشار باید بازنگری شود**. در این فاز دست نخورده باقی مانده.
+- **HTTPS و عدم ریدایرکت لینک دکمه**: دامنه باید HTTPS باشد و URL دکمهٔ ایتا نباید
+  ریدایرکت شود (مرجع: `eitaa_docs/33_publishing_requirements.md`).
+- **احراز هویت برنامک**: اعتبارسنجی `initData` امضاشده با HMAC-SHA256 و توکن ربات،
+  سمت سرور (مرجع: `eitaa_docs/17_authorization_via_hash.md`). در این فاز پیاده نشده است.
+- **الزامات فروشگاهی ایتا**: نماد اعتماد الکترونیکی و پرداخت خارج از ایتا با
+  `openLink()` و کد تخفیف ۱۰۰٪ برای بازبین‌ها (مرجع: `eitaa_docs/33_publishing_requirements.md`).
+- **متغیرهای safe-area و BackButton**: استفاده از `--tg-safe-area-inset-*` و
+  `BackButton.show()/.hide()` (مرجع: `eitaa_docs/22_display_on_web.md`).

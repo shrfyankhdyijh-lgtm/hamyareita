@@ -2,12 +2,19 @@
 import datetime
 from decimal import Decimal
 
+import jdatetime
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
 
 from subscriptions.models import Plan, Subscription
-from subscriptions.periods import current_period_start, period_start_for
+from subscriptions.periods import (
+    current_period_start,
+    local_midnight,
+    next_period_start_for,
+    period_end_for,
+    period_start_for,
+)
 from subscriptions.services import get_subscription, usage_snapshot
 
 User = get_user_model()
@@ -45,9 +52,10 @@ class UsagePeriodTests(TestCase):
         cls.user = User.objects.create_user(username="period_user", password="TestPass!1234")
 
     def test_period_start_is_first_day_of_month(self):
-        day = datetime.date(2027, 3, 18)
-        self.assertEqual(period_start_for(day), datetime.date(2027, 3, 1))
-        self.assertEqual(current_period_start(), timezone.localdate().replace(day=1))
+        """بازهٔ مصرف بر مبنای ماه **شمسی** است، نه اول ماه میلادی."""
+        day = datetime.date(2027, 1, 1)  # ۱۴۰۵/۱۰/۱۱
+        self.assertEqual(period_start_for(day), datetime.date(2026, 12, 22))  # ۱۴۰۵/۱۰/۰۱
+        self.assertEqual(current_period_start(), period_start_for(timezone.localdate()))
 
     def test_subscription_is_created_lazily_on_free_plan(self):
         subscription = get_subscription(self.user)
@@ -84,5 +92,55 @@ class UsagePeriodTests(TestCase):
 
     @staticmethod
     def previous_start():
-        first = current_period_start()
-        return (first - datetime.timedelta(days=1)).replace(day=1)
+        """شروع ماه شمسی قبلی نسبت به بازهٔ جاری."""
+        return period_start_for(current_period_start() - datetime.timedelta(days=1))
+
+
+class JalaliPeriodBoundaryTests(TestCase):
+    """
+    مرزهای بازهٔ مصرف بر مبنای ماه شمسی و ساعت محلی Asia/Tehran.
+    تاریخ‌های میلادی معادل با jdatetime محاسبه شده‌اند.
+    """
+
+    def test_first_and_last_day_of_month_are_in_same_period(self):
+        # ۱۴۰۳/۰۱/۰۱ = 2024-03-20 و ۱۴۰۳/۰۱/۳۱ = 2024-04-19
+        first = datetime.date(2024, 3, 20)
+        last = datetime.date(2024, 4, 19)
+        self.assertEqual(period_start_for(first), first)
+        self.assertEqual(period_start_for(last), first)
+        self.assertEqual(period_end_for(first), last)
+
+    def test_first_day_of_next_month_starts_a_new_period(self):
+        # ۱۴۰۳/۰۲/۰۱ = 2024-04-20
+        self.assertEqual(period_start_for(datetime.date(2024, 4, 20)), datetime.date(2024, 4, 20))
+        self.assertEqual(
+            next_period_start_for(datetime.date(2024, 3, 20)), datetime.date(2024, 4, 20)
+        )
+
+    def test_thirty_day_and_thirty_one_day_months(self):
+        # ۱۴۰۳/۰۶/۳۱ = 2024-09-21 (ماه ۳۱ روزه) و ۱۴۰۳/۰۷/۰۱ = 2024-09-22
+        self.assertEqual(period_end_for(datetime.date(2024, 9, 21)), datetime.date(2024, 9, 21))
+        self.assertEqual(period_start_for(datetime.date(2024, 9, 22)), datetime.date(2024, 9, 22))
+
+    def test_esfand_has_thirty_days_in_leap_year(self):
+        # ۱۴۰۳ کبیسه است: ۱۴۰۳/۱۲/۳۰ = 2025-03-20 و شروع بازه ۱۴۰۳/۱۲/۰۱ = 2025-02-19
+        self.assertTrue(jdatetime.date(1403, 1, 1).isleap())
+        start = datetime.date(2025, 2, 19)
+        self.assertEqual(period_start_for(datetime.date(2025, 3, 20)), start)
+        self.assertEqual(period_end_for(start), datetime.date(2025, 3, 20))
+        self.assertEqual(next_period_start_for(start), datetime.date(2025, 3, 21))  # ۱۴۰۴/۰۱/۰۱
+
+    def test_esfand_has_twenty_nine_days_in_non_leap_year(self):
+        # ۱۴۰۴ کبیسه نیست: ۱۴۰۴/۱۲/۲۹ = 2026-03-20 و ۱۴۰۴/۱۲/۳۰ وجود ندارد
+        self.assertFalse(jdatetime.date(1404, 1, 1).isleap())
+        with self.assertRaises(ValueError):
+            jdatetime.date(1404, 12, 30)
+        start = datetime.date(2026, 2, 20)  # ۱۴۰۴/۱۲/۰۱
+        self.assertEqual(period_start_for(datetime.date(2026, 3, 20)), start)
+        self.assertEqual(next_period_start_for(start), datetime.date(2026, 3, 21))  # ۱۴۰۵/۰۱/۰۱
+
+    def test_midnight_boundary_uses_project_timezone(self):
+        start_dt = local_midnight(datetime.date(2024, 3, 20))
+        self.assertTrue(timezone.is_aware(start_dt))
+        self.assertEqual(timezone.localtime(start_dt).date(), datetime.date(2024, 3, 20))
+        self.assertEqual(timezone.localtime(start_dt).hour, 0)

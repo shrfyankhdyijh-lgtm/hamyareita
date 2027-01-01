@@ -1,12 +1,11 @@
 """تست‌های سقف پلن (AC-12)."""
-from decimal import Decimal
-
-from django.utils import timezone
+import datetime
 
 from sales.models import Order
 from sales.tests.utils import ORDERS_URL, SalesApiTestCase
 from subscriptions.models import Plan, Subscription
-from subscriptions.services import get_subscription
+from subscriptions.periods import current_period_start
+from subscriptions.services import count_orders_in_period, get_subscription, period_end_datetime
 
 
 class PlanLimitTests(SalesApiTestCase):
@@ -42,7 +41,24 @@ class PlanLimitTests(SalesApiTestCase):
 
         subscription.refresh_from_db()
         self.assertEqual(subscription.orders_this_month, 1)
-        self.assertEqual(subscription.usage_period_start, timezone.localdate().replace(day=1))
+        self.assertEqual(subscription.usage_period_start, current_period_start())
+
+    def test_period_bounds_exclude_first_moment_of_next_jalali_month(self):
+        """
+        مرز ماه شمسی: سفارش در آخرین لحظهٔ بازهٔ جاری شمرده می‌شود و سفارش در
+        نخستین لحظهٔ ماه بعد از بازهٔ جاری بیرون است.
+        """
+        subscription = get_subscription(self.user_a)
+        end_dt = period_end_datetime(subscription)
+
+        self.make_order()
+        self.backdate_orders(
+            Order.objects.filter(owner=self.user_a), end_dt - datetime.timedelta(seconds=1)
+        )
+        self.assertEqual(count_orders_in_period(subscription), 1)
+
+        self.backdate_orders(Order.objects.filter(owner=self.user_a), end_dt)
+        self.assertEqual(count_orders_in_period(subscription), 0)
 
     def test_user_without_subscription_is_treated_as_free_plan(self):
         user_c = self.__class__.user_b  # کاربر ب هنوز اشتراکی ندارد

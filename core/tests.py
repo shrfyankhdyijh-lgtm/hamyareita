@@ -4,12 +4,16 @@
 این تست‌ها فقط رفتار فاز ۲ را می‌سنجند: مسیرها، ریدایرکت‌ها، health check،
 وجود و ترتیب نوار ناوبری در همه صفحات، تب فعال، و نبود ارجاع *.html.
 """
+import io
 import json
 import re
 from pathlib import Path
 
 from django.conf import settings
-from django.test import Client, SimpleTestCase, override_settings
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 BASE_DIR = Path(settings.BASE_DIR)
@@ -296,8 +300,17 @@ class ProjectHygieneTests(SimpleTestCase):
 
     def test_gitignore_covers_secrets_and_artifacts(self):
         gitignore = (BASE_DIR / ".gitignore").read_text(encoding="utf-8")
-        for pattern in [".env", "db.sqlite3", "__pycache__", ".venv", "media/"]:
+        for pattern in [".env", "db.sqlite3", "__pycache__", ".venv", "media/", "eitaa_docs/"]:
             self.assertIn(pattern, gitignore)
+
+    def test_env_example_documents_every_env_key_used_in_settings(self):
+        """هر متغیری که settings از محیط می‌خواند باید در .env.example مستند باشد."""
+        settings_source = (BASE_DIR / "config" / "settings.py").read_text(encoding="utf-8")
+        used = set(re.findall(r'env(?:_bool|_list)?\(\s*"([A-Z0-9_]+)"', settings_source))
+        self.assertTrue(used, "هیچ متغیر محیطی در settings پیدا نشد")
+        env_example = (BASE_DIR / ".env.example").read_text(encoding="utf-8")
+        missing = sorted(key for key in used if key not in env_example)
+        self.assertEqual(missing, [], f"این متغیرها در .env.example نیستند: {missing}")
 
     def test_requirements_lists_django_and_drf(self):
         requirements = (BASE_DIR / "requirements.txt").read_text(encoding="utf-8")
@@ -343,3 +356,33 @@ class ProjectHygieneTests(SimpleTestCase):
             for model in apps.get_app_config(app).get_models()
         }
         self.assertEqual(found, expected)
+
+
+class SeedDemoGuardTests(TestCase):
+    """
+    دستور `seed_demo` فقط ابزار توسعه است؛ در حالت DEBUG=False اجرای مخرب
+    `--reset` (که دادهٔ کاربر نمونه را حذف می‌کند) بدون تأیید صریح `--force` ممنوع است.
+    """
+
+    @staticmethod
+    def _run(*args):
+        return call_command("seed_demo", *args, stdout=io.StringIO())
+
+    def _demo_user_exists(self):
+        return get_user_model().objects.filter(username="demo").exists()
+
+    @override_settings(DEBUG=True)
+    def test_reset_is_allowed_in_debug_mode(self):
+        self._run("--reset")
+        self.assertTrue(self._demo_user_exists())
+
+    @override_settings(DEBUG=False)
+    def test_reset_is_blocked_without_explicit_force(self):
+        with self.assertRaisesMessage(CommandError, "--force"):
+            self._run("--reset")
+        self.assertFalse(self._demo_user_exists())
+
+    @override_settings(DEBUG=False)
+    def test_reset_is_allowed_with_explicit_force(self):
+        self._run("--reset", "--force")
+        self.assertTrue(self._demo_user_exists())

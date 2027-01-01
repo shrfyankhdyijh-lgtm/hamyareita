@@ -1,12 +1,9 @@
 """سرویس‌های اشتراک: تعیین اشتراک مؤثر کاربر و کنترل سقف سفارش ماهانه."""
-import datetime
-
 from django.db import transaction
-from django.utils import timezone
 
 from core.api import plan_limit_reached
 from subscriptions.models import Plan, Subscription
-from subscriptions.periods import current_period_start
+from subscriptions.periods import current_period_start, local_midnight, next_period_start_for
 
 
 def get_subscription(user):
@@ -38,10 +35,15 @@ def free_plan():
 
 
 def period_start_datetime(subscription):
-    """آغاز بازهٔ مصرف به‌صورت datetime آگاه از منطقهٔ زمانی پروژه."""
+    """آغاز بازهٔ مصرف (نیمه‌شب اول ماه شمسی) آگاه از منطقهٔ زمانی پروژه."""
     start = subscription.usage_period_start or current_period_start()
-    naive = datetime.datetime.combine(start, datetime.time.min)
-    return timezone.make_aware(naive, timezone.get_current_timezone())
+    return local_midnight(start)
+
+
+def period_end_datetime(subscription):
+    """پایان **انحصاری** بازه (نیمه‌شب اول ماه شمسی بعد)."""
+    start = subscription.usage_period_start or current_period_start()
+    return local_midnight(next_period_start_for(start))
 
 
 def count_orders_in_period(subscription):
@@ -53,9 +55,12 @@ def count_orders_in_period(subscription):
     """
     from sales.models import Order
 
+    start_dt = period_start_datetime(subscription)
+    end_dt = period_end_datetime(subscription)
     return Order.objects.filter(
         owner_id=subscription.user_id,
-        created_at__gte=period_start_datetime(subscription),
+        created_at__gte=start_dt,
+        created_at__lt=end_dt,
     ).count()
 
 
