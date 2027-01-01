@@ -2,16 +2,7 @@
 from rest_framework import serializers
 
 from collaboration.models import REQUEST_MESSAGE_MAX, CollaborationRequest
-from core.serializers import StrictFieldsMixin, profile_or_none
-
-
-def public_user_summary(user):
-    """خلاصهٔ عمومی کاربر برای پاسخ‌ها: شناسه + نام نمایشی (بدون دادهٔ حساس)."""
-    if user is None:
-        return None
-    profile = profile_or_none(user)
-    display_name = profile.display_name if profile is not None else user.get_username()
-    return {"id": user.pk, "display_name": display_name}
+from core.serializers import StrictFieldsMixin, public_user_summary
 
 
 class CollaborationRequestSerializer(StrictFieldsMixin, serializers.ModelSerializer):

@@ -23,6 +23,9 @@ urlpatterns = [
     # API نسخه‌دار فاز ۴ سند: فرصت‌های همکاری (/api/v1/opportunities/).
     path("api/v1/", include("collaboration.api_urls")),
 
+    # API نسخه‌دار فاز ۶ سند: اعلان‌های درون‌برنامه‌ای (/api/v1/notifications/).
+    path("api/v1/", include("notifications.api_urls")),
+
     # ------------------------------------------------------------------
     # سازگاری با مسیرهای قدیمی *.html نسخه استاتیک (ریدایرکت دائمی 301).
     # پرس‌وجوها (مثل sales.html?view=products) با query_string=True منتقل می‌شوند.

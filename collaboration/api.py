@@ -10,7 +10,6 @@ API فرصت‌های همکاری (فاز ۴ سند) — بدون تغییر UI
 """
 from django.db.models import Q
 from rest_framework.decorators import action
-from rest_framework.exceptions import NotFound as DRFNotFound
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
@@ -21,7 +20,7 @@ from collaboration.serializers import OpportunitySerializer
 from collaboration.serializers_requests import CollaborationRequestSerializer
 from collaboration.services import change_status
 from core.api import validation_error
-from core.pagination import StandardPageNumberPagination
+from core.pagination import StructuredPageNumberPagination
 
 # اکشن‌هایی که نیازمند احراز هویت‌اند (بقیه خواندنی‌اند و ناشناس هم می‌تواند ببیند)
 PROTECTED_ACTIONS = {
@@ -52,20 +51,15 @@ REQUEST_ORDERING_OPTIONS = {"-created_at", "created_at", "-responded_at"}
 REQUEST_DEFAULT_ORDERING = ("-created_at", "-id")
 
 
-class OpportunityPagination(StandardPageNumberPagination):
+class OpportunityPagination(StructuredPageNumberPagination):
     """
     صفحه‌بندی فهرست فرصت‌ها (page/page_size، سقف ۱۰۰ — همان الگوی فروش).
 
     تفاوت عمدی با `core.pagination.StandardPageNumberPagination`: صفحهٔ نامعتبر
     به‌جای ۴۰۴ پیش‌فرض DRF خطای ۴۰۰ ساختارمند `invalid_page` می‌دهد (قرارداد
-    فاز ۴ در docs/api_collaboration.md).
+    فاز ۴ در docs/api_collaboration.md). پیاده‌سازی در
+    `core.pagination.StructuredPageNumberPagination` است.
     """
-
-    def paginate_queryset(self, queryset, request, view=None):
-        try:
-            return super().paginate_queryset(queryset, request, view)
-        except DRFNotFound:
-            raise errors.invalid_page()
 
 
 class OpportunityViewSet(ModelViewSet):

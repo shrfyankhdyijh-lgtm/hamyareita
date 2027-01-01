@@ -110,3 +110,17 @@ def public_user_payload(user):
         "display_name": profile.display_name,
         "language_code": profile.language_code,
     }
+
+
+def public_user_summary(user):
+    """
+    خلاصهٔ عمومی کاربر برای پاسخ‌های API: شناسه + نام نمایشی.
+
+    منبع واحد این شکل خروجی است؛ هیچ دادهٔ حساسی (شمارهٔ تلفن، ایمیل، initData)
+    برگردانده نمی‌شود. کاربر `None` هم مقدار `None` می‌دهد.
+    """
+    if user is None:
+        return None
+    profile = profile_or_none(user)
+    display_name = profile.display_name if profile is not None else user.get_username()
+    return {"id": user.pk, "display_name": display_name}

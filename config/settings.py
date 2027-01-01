@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "analytics",
     "content_tools",
     "collaboration",
+    "notifications",
     "subscriptions",
 ]
 

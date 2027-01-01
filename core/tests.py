@@ -354,7 +354,15 @@ class ProjectHygieneTests(SimpleTestCase):
         self.assertIn("rest_framework", settings.INSTALLED_APPS)
 
     def test_all_project_apps_are_registered(self):
-        for app in ["core", "sales", "analytics", "content_tools", "collaboration", "subscriptions"]:
+        for app in [
+            "core",
+            "sales",
+            "analytics",
+            "content_tools",
+            "collaboration",
+            "notifications",
+            "subscriptions",
+        ]:
             self.assertIn(app, settings.INSTALLED_APPS)
 
     def test_models_match_current_phase_scope(self):
@@ -362,8 +370,9 @@ class ProjectHygieneTests(SimpleTestCase):
         فاز ۲ سند: `sales.Product`، `sales.Order`، `subscriptions.Plan`، `subscriptions.Subscription`.
         فاز ۳ سند: `core.Profile`، `core.UsedInitData`، `core.Channel`.
         فاز ۴ سند: `collaboration.Opportunity`.
-        فاز ۵ سند: `collaboration.CollaborationRequest` (اعلان‌ها فاز ۶ است).
-        مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز نباید
+        فاز ۵ سند: `collaboration.CollaborationRequest`.
+        فاز ۶ سند: `notifications.Notification` (در اپ مستقل خودش، نه `collaboration`).
+        مدل‌های محتوا به فازهای بعد موکول شده‌اند و هنوز نباید
         وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
 
         این assert با «تساوی مجموعه‌ای دقیق» کار می‌کند: هر مدل جدیدی خارج از این
@@ -377,6 +386,7 @@ class ProjectHygieneTests(SimpleTestCase):
             ("core", "Channel"),
             ("collaboration", "Opportunity"),
             ("collaboration", "CollaborationRequest"),
+            ("notifications", "Notification"),
             ("sales", "Product"),
             ("sales", "Order"),
             ("subscriptions", "Plan"),
@@ -384,10 +394,31 @@ class ProjectHygieneTests(SimpleTestCase):
         }
         found = {
             (model._meta.app_label, model._meta.object_name)
-            for app in ["core", "sales", "analytics", "content_tools", "collaboration", "subscriptions"]
+            for app in [
+                "core",
+                "sales",
+                "analytics",
+                "content_tools",
+                "collaboration",
+                "notifications",
+                "subscriptions",
+            ]
             for model in apps.get_app_config(app).get_models()
         }
         self.assertEqual(found, expected)
+
+    def test_notification_model_lives_in_its_own_app(self):
+        """
+        فاز ۶ سند: مدل اعلان (`notifications.Notification`) در اپ مستقل `notifications`
+        ساخته شده است؛ اپ `collaboration` نباید هیچ مدل `Notification` داشته باشد.
+        """
+        from django.apps import apps
+
+        self.assertIsNotNone(apps.get_model("notifications", "Notification"))
+        collaboration_model_names = {
+            model._meta.object_name for model in apps.get_app_config("collaboration").get_models()
+        }
+        self.assertNotIn("Notification", collaboration_model_names)
 
     def test_eitaa_bot_token_has_no_default_and_stays_env_driven(self):
         """توکن برنامک ایتا نباید در کد مقدار پیش‌فرض داشته باشد."""

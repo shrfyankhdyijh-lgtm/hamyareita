@@ -10,6 +10,7 @@
 """
 import logging
 
+from django.http import Http404
 from rest_framework import exceptions, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -93,10 +94,28 @@ def product_not_found():
     )
 
 
+def invalid_page():
+    """
+    شماره/اندازهٔ صفحه نامعتبر (به‌جای ۴۰۴ پیش‌فرض DRF که برای UI مبهم است).
+
+    منبع واحد این خطا در `core.api` است و صفحه‌بندی مشترک
+    (`core.pagination.StructuredPageNumberPagination`) آن را بالا می‌اندازد.
+    """
+    return ApiError(
+        code="invalid_page",
+        message="شمارهٔ صفحه یا اندازهٔ صفحه نامعتبر است.",
+        fields={"page": ["page باید عدد صحیح مثبت و page_size حداکثر ۱۰۰ باشد."]},
+        status_code=status.HTTP_400_BAD_REQUEST,
+    )
+
+
 # نگاشت خطاهای استاندارد DRF به پیام فارسی + کد پایدار
 _ERROR_MAP = (
     (exceptions.ValidationError, "validation_error", "اطلاعات ورودی نامعتبر است."),
     (exceptions.NotFound, "not_found", "موردی با این شناسه یافت نشد."),
+    # `get_object()` در DRF خطای Http404 جنگو را پرتاب می‌کند (نه NotFound خود DRF)؛
+    # بدون این نگاشت، کد پاسخ ۴۰۴ به «error» عمومی می‌افتاد.
+    (Http404, "not_found", "موردی با این شناسه یافت نشد."),
     (exceptions.NotAuthenticated, "not_authenticated", "برای این عملیات باید وارد حساب کاربری خود شوید."),
     (exceptions.AuthenticationFailed, "authentication_failed", "احراز هویت ناموفق بود."),
     (exceptions.PermissionDenied, "permission_denied", "شما به این عملیات دسترسی ندارید."),

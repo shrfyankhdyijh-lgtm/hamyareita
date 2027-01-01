@@ -64,16 +64,6 @@ def owner_not_allowed() -> ApiError:
     )
 
 
-def invalid_page() -> ApiError:
-    """شماره/اندازهٔ صفحه نامعتبر (به‌جای ۴۰۴ پیش‌فرض DRF که برای UI مبهم است)."""
-    return ApiError(
-        code="invalid_page",
-        message="شمارهٔ صفحه یا اندازهٔ صفحه نامعتبر است.",
-        fields={"page": ["page باید عدد صحیح مثبت و page_size حداکثر ۱۰۰ باشد."]},
-        status_code=status.HTTP_400_BAD_REQUEST,
-    )
-
-
 # ------------------------------------------------------- درخواست همکاری (فاز ۵)
 def cannot_request_own_opportunity() -> ApiError:
     """کاربر برای فرصت خودش درخواست همکاری نمی‌تواند ثبت کند."""

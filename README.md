@@ -163,6 +163,34 @@ POST /api/v1/collaboration/requests/<id>/cancel/          # لغو (فرستند
 - **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و `templates/` و
   `static/` دست‌نخورده‌اند.
 
+## اعلان‌های درون‌برنامه‌ای (فاز ۶ سند)
+
+اپ مستقل `notifications` با مدل `notifications.Notification` (گیرنده، عامل
+رخداد، نوع، عنوان/متن سرورساخته، `payload` فقط شناسه‌ها، `read_at`،
+`dedupe_key` یکتا) — migration: `notifications/migrations/0001_initial.py`.
+قرارداد کامل در **`docs/api_notifications.md`** آمده است.
+
+```
+GET  /api/v1/notifications/               # اعلان‌های من (فیلتر unread/kind، ordering، صفحه‌بندی)
+GET  /api/v1/notifications/<id>/          # جزئیات (فقط گیرنده؛ غیر آن ۴۰۴)
+POST /api/v1/notifications/<id>/read/     # خواندن یک اعلان (idempotent)
+POST /api/v1/notifications/read-all/      # خواندن همه → {"updated": n}
+GET  /api/v1/notifications/unread-count/  # شمارش خوانده‌نشده‌ها → {"unread": n}
+```
+
+- اعلان‌ها **فقط درون‌برنامه‌ای** هستند؛ هیچ پیامی به ایتا یا سرویس بیرونی
+  فرستاده نمی‌شود.
+- هر رخداد درخواست همکاری در **همان تراکنش** اعلان می‌سازد: ثبت درخواست →
+  `request_created` برای مالک فرصت؛ پذیرش/رد → `request_accepted`/`request_rejected`
+  برای فرستنده؛ لغو → `request_cancelled` برای گیرنده. گذر نامعتبر/۴۰۹/۴۰۴
+  هیچ اعلانی نمی‌سازد.
+- `dedupe_key` با قرارداد `collab_request:<request_id>:<kind>` یکتاست؛ تکرار
+  رخداد اعلان تکراری نمی‌سازد.
+- متن اعلان سرورساخته است؛ متن پیام درخواست، شمارهٔ تلفن و `initData` هرگز در
+  اعلان ذخیره نمی‌شوند.
+- **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و `templates/` و
+  `static/` دست‌نخورده‌اند.
+
 ## مسیرها و نام‌های URL
 
 | مسیر | نام URL | قالب | توضیح |
@@ -345,6 +373,7 @@ sales/                  مدیریت فروش
 analytics/              تحلیل و رشد
 content_tools/          تولید محتوا
 collaboration/          شبکه همکاری
+notifications/          مدل و API اعلان‌های درون‌برنامه‌ای (فاز ۶)
 subscriptions/          مدل Plan/Subscription، خدمات سقف پلن، تست
 sales/                  صفحه مدیریت فروش + مدل و API محصول/سفارش
 core/api.py             ساختار یکدست خطای API
@@ -353,6 +382,7 @@ core/pagination.py      صفحه‌بندی مشترک API
 core/management/commands/seed_demo.py   دادهٔ آزمایشی توسعه
 docs/eitaa_miniapp_notes.md             یادداشت مستندات برنامک ایتا
 docs/api_sales.md                       قرارداد API فروش
+docs/api_notifications.md               قرارداد API اعلان‌ها (فاز ۶)
 templates/
   base.html             قالب پایه با بلوک‌های title/extra_head/extra_css/content/extra_js
   includes/header.html  هدر مشترک (سه حالت ظاهری صفحات)
@@ -399,12 +429,13 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
 - **فایل‌های مرجع**: پوشهٔ `HTML/HTML` و آرشیوهای `.rar` دست‌نخورده‌اند.
 - **`tools/migrate_templates.py`**: ابزار یک‌بارهٔ انتقال HTML به قالب. پس از این فاز
   قالب‌ها را دستی ویرایش کنید؛ اجرای دوبارهٔ این ابزار ویرایش‌های دستی را بازنویسی می‌کند.
-- **دامنهٔ فاز جاری (فاز ۵ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
+- **دامنهٔ فاز جاری (فاز ۶ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
   (اعتبارسنجی initData ایتا)، کانال، **فرصت همکاری**
-  (`collaboration.Opportunity`) و **درخواست همکاری**
-  (`collaboration.CollaborationRequest`) پیاده شده‌اند. مدل‌های
-  `ContentGeneration` و `Notification` به فازهای بعد موکول شده‌اند؛ پرداخت،
-  اتصال واقعی ایتا، پیام خوش‌آمدگویی و AI واقعی پیاده نشده‌اند.
+  (`collaboration.Opportunity`)، **درخواست همکاری**
+  (`collaboration.CollaborationRequest`) و **اعلان درون‌برنامه‌ای**
+  (`notifications.Notification`) پیاده شده‌اند. مدل `ContentGeneration` به
+  فازهای بعد موکول شده است؛ پرداخت، اتصال واقعی ایتا، پیام خوش‌آمدگویی،
+  push واقعی اعلان‌ها و AI واقعی پیاده نشده‌اند.
   (سند فازبندی نام `CollaborationOpportunity` را به کار می‌برد؛ در کد این مدل
   `collaboration.Opportunity` نام گرفته است.)
 - **بازهٔ مصرف پلن**: بر مبنای **ماه شمسی** و ساعت محلی `Asia/Tehran` است
