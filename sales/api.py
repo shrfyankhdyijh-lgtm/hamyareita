@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.api import OwnerScopedMixin as SharedOwnerScopedMixin
 from core.api import validation_error
 from sales.formatting import money
 from sales.models import Order, Product
@@ -28,16 +29,11 @@ ORDER_ORDERING_OPTIONS = {
 }
 
 
-class OwnerScopedMixin:
+class OwnerScopedMixin(SharedOwnerScopedMixin):
     """
     همهٔ کوئری‌ها به مالک درخواست‌کننده محدود می‌شوند (AC-13).
     درخواست روی داده کاربر دیگر به ۴۰۴ می‌رسد و وجود داده افشا نمی‌شود.
     """
-
-    permission_classes = [IsAuthenticated]
-
-    def get_queryset(self):
-        return super().get_queryset().filter(owner=self.request.user)
 
 
 class ProductViewSet(OwnerScopedMixin, viewsets.ModelViewSet):

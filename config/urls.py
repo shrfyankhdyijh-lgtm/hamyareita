@@ -17,6 +17,9 @@ urlpatterns = [
     # قرارداد: /api/v1/sales/products/، /api/v1/sales/orders/، customers/، summary/
     path("api/v1/sales/", include("sales.api_urls")),
 
+    # API نسخه‌دار فاز ۳ سند: ورود ایتا (/api/v1/auth/eitaa/) و کانال‌ها (/api/v1/channels/).
+    path("api/v1/", include("core.api_urls")),
+
     # ------------------------------------------------------------------
     # سازگاری با مسیرهای قدیمی *.html نسخه استاتیک (ریدایرکت دائمی 301).
     # پرس‌وجوها (مثل sales.html?view=products) با query_string=True منتقل می‌شوند.

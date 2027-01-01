@@ -11,10 +11,26 @@
 import logging
 
 from rest_framework import exceptions, status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
 logger = logging.getLogger("hamyar.api")
+
+
+class OwnerScopedMixin:
+    """
+    همهٔ کوئری‌ها به مالک درخواست‌کننده محدود می‌شوند (AC-13).
+    درخواست روی دادهٔ کاربر دیگر به ۴۰۴ می‌رسد و وجود داده افشا نمی‌شود.
+
+    این میکسین منبع واحد فاز ۳ به بعد است (کانال، همکاری، ...)؛ نسخهٔ محلی
+    `sales.api` صرفاً برای سازگاری، از همین کلاس ارث‌بری می‌کند.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(owner=self.request.user)
 
 
 class ApiError(exceptions.APIException):

@@ -357,15 +357,22 @@ class ProjectHygieneTests(SimpleTestCase):
         for app in ["core", "sales", "analytics", "content_tools", "collaboration", "subscriptions"]:
             self.assertIn(app, settings.INSTALLED_APPS)
 
-    def test_only_sales_and_subscription_models_exist_in_this_phase(self):
+    def test_models_match_current_phase_scope(self):
         """
-        فاز جاری فقط مدل‌های فروش (Product/Order) و اشتراک (Plan/Subscription) را
-        می‌سازد؛ مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز
-        نباید وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
+        فاز ۲ سند: `sales.Product`، `sales.Order`، `subscriptions.Plan`، `subscriptions.Subscription`.
+        فاز ۳ سند: `core.Profile`، `core.UsedInitData`، `core.Channel`.
+        مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز نباید
+        وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
+
+        این assert با «تساوی مجموعه‌ای دقیق» کار می‌کند: هر مدل جدیدی خارج از این
+        فهرست، تست را قرمز می‌کند و فاز بعد باید آگاهانه آن را به‌روز کند.
         """
         from django.apps import apps
 
         expected = {
+            ("core", "Profile"),
+            ("core", "UsedInitData"),
+            ("core", "Channel"),
             ("sales", "Product"),
             ("sales", "Order"),
             ("subscriptions", "Plan"),
@@ -377,6 +384,40 @@ class ProjectHygieneTests(SimpleTestCase):
             for model in apps.get_app_config(app).get_models()
         }
         self.assertEqual(found, expected)
+
+    def test_eitaa_bot_token_has_no_default_and_stays_env_driven(self):
+        """توکن برنامک ایتا نباید در کد مقدار پیش‌فرض داشته باشد."""
+        settings_source = (BASE_DIR / "config" / "settings.py").read_text(encoding="utf-8")
+        self.assertIn('EITAA_BOT_TOKEN = env("EITAA_BOT_TOKEN")', settings_source)
+        self.assertIsNone(settings.EITAA_BOT_TOKEN)
+
+    def test_no_hardcoded_bot_token_in_project_sources(self):
+        """هیچ توکن واقعی (الگوی «شناسه:رشتهٔ بلند») در کد غیرتستی پروژه نباشد."""
+        pattern = re.compile(r"\d{6,}:[A-Za-z0-9_-]{25,}")
+        offenders = []
+        for root in ("config", "core", "sales", "subscriptions"):
+            for path in (BASE_DIR / root).rglob("*.py"):
+                if path.name.startswith("test"):
+                    continue
+                if pattern.search(path.read_text(encoding="utf-8")):
+                    offenders.append(str(path.relative_to(BASE_DIR)))
+        self.assertEqual(offenders, [], f"توکن مشکوک در این فایل‌ها: {offenders}")
+
+    def test_server_has_no_init_data_unsafe_path(self):
+        """
+        سرور هرگز شیء دادهٔ اولیهٔ سمت کلاینت (initDataUnsafe) را نمی‌خواند.
+        تنها ذکر مجاز آن در توضیحات مستنداتی است؛ الگوی خواندن در کد غیرتستی
+        ممنوع است.
+        """
+        pattern = re.compile(r"initDataUnsafe\s*[.\[]")
+        offenders = []
+        for root in ("config", "core", "sales", "subscriptions"):
+            for path in (BASE_DIR / root).rglob("*.py"):
+                if path.name.startswith("test"):
+                    continue
+                if pattern.search(path.read_text(encoding="utf-8")):
+                    offenders.append(str(path.relative_to(BASE_DIR)))
+        self.assertEqual(offenders, [])
 
 
 class SeedDemoGuardTests(TestCase):

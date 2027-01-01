@@ -5,25 +5,17 @@ from django.db import transaction
 from rest_framework import serializers
 
 from core.api import product_inactive, product_not_found
+from core.serializers import StrictFieldsMixin as SharedStrictFieldsMixin
 from sales.models import MAX_MONEY, Order, Product
 from subscriptions.services import consume_order_quota, get_subscription
 
 
-class StrictFieldsMixin:
+class StrictFieldsMixin(SharedStrictFieldsMixin):
     """
     رد فیلدهای ناشناخته/فقط‌خواندنی در بدنهٔ درخواست.
     مثال: ارسال total_price یا status در PATCH سفارش خطای اعتبارسنجی می‌دهد.
     """
 
-    def to_internal_value(self, data):
-        if hasattr(data, "keys"):
-            writable = {name for name, field in self.fields.items() if not field.read_only}
-            unknown = sorted(set(data.keys()) - writable)
-            if unknown:
-                raise serializers.ValidationError(
-                    {key: ["این فیلد در این درخواست مجاز نیست."] for key in unknown}
-                )
-        return super().to_internal_value(data)
 
 
 class ProductSerializer(StrictFieldsMixin, serializers.ModelSerializer):
