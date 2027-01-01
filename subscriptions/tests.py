@@ -144,3 +144,33 @@ class JalaliPeriodBoundaryTests(TestCase):
         self.assertTrue(timezone.is_aware(start_dt))
         self.assertEqual(timezone.localtime(start_dt).date(), datetime.date(2024, 3, 20))
         self.assertEqual(timezone.localtime(start_dt).hour, 0)
+
+    def test_local_midnight_is_idempotent_for_local_inputs(self):
+        """اگر ورودی از پیش مرز محلی Tehran باشد، تبدیل دوباره شیفت نمی‌دهد."""
+        boundary = local_midnight(datetime.date(2024, 3, 20))
+        self.assertEqual(local_midnight(boundary), boundary)
+        self.assertEqual(local_midnight(local_midnight(boundary)), boundary)
+        self.assertEqual(
+            timezone.localtime(local_midnight(boundary)).utcoffset(),
+            datetime.timedelta(hours=3, minutes=30),
+        )
+
+    def test_utc_aware_datetime_snaps_to_tehran_calendar_day(self):
+        """
+        ورودی آگاه به UTC به «روز محلی Tehran» سقوط می‌کند؛ نه به روز UTC.
+        (تهران از ۲۰۲۲ به بعد بدون ساعت تابستانی و با آفست ثابت ‎+03:30 است.)
+        """
+        # ۲۰۲۴-۰۳-۲۰ ۲۱:۳۰ UTC = ۲۰۲۴-۰۳-۲۱ ۰۱:۰۰ در Tehran → مرز روز ۲۱ مارس
+        utc_late_evening = datetime.datetime(2024, 3, 20, 21, 30, tzinfo=datetime.timezone.utc)
+        self.assertEqual(timezone.localtime(utc_late_evening).date(), datetime.date(2024, 3, 21))
+        self.assertEqual(
+            local_midnight(utc_late_evening), local_midnight(datetime.date(2024, 3, 21))
+        )
+        # همان ماه شمسی است: ۱۴۰۳/۰۱/۰۲ → شروع بازه ۱۴۰۳/۰۱/۰۱ = 2024-03-20
+        self.assertEqual(period_start_for(utc_late_evening), datetime.date(2024, 3, 20))
+
+        # ۲۰۲۴-۰۳-۲۰ ۲۰:۰۰ UTC = ۲۰۲۴-۰۳-۲۰ ۲۳:۳۰ در Tehran → همان روز محلی ۲۰ مارس
+        utc_early_evening = datetime.datetime(2024, 3, 20, 20, 0, tzinfo=datetime.timezone.utc)
+        self.assertEqual(
+            local_midnight(utc_early_evening), local_midnight(datetime.date(2024, 3, 20))
+        )

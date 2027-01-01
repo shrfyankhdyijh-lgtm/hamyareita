@@ -12,13 +12,30 @@ from django.utils import timezone
 
 
 def to_jalali(day):
-    """تبدیل تاریخ میلادی (datetime.date) به تاریخ شمسی."""
-    return jdatetime.date.fromgregorian(date=day)
+    """تبدیل تاریخ میلادی به تاریخ شمسی (روز محلی Asia/Tehran مبنای تبدیل است)."""
+    return jdatetime.date.fromgregorian(date=to_local_date(day))
 
 
 def to_gregorian(jalali_day):
     """تبدیل تاریخ شمسی به datetime.date میلادی."""
     return jalali_day.togregorian()
+
+
+def to_local_date(value):
+    """
+    تبدیل `value` به «روز محلی» پروژه (Asia/Tehran).
+
+    - `datetime.date` بدون تغییر برمی‌گردد.
+    - `datetime` آگاه از منطقهٔ زمانی: با `timezone.localtime` به روز محلی
+      Asia/Tehran تبدیل می‌شود (یک شیء از پیش Tehran دقیقاً همان روز می‌ماند،
+      پس تبدیل idempotent است و شیفت دوباره رخ نمی‌دهد).
+    - `datetime` ساده (naive): روز آن در نظر گرفته می‌شود (فرض محلی).
+    """
+    if isinstance(value, datetime.datetime):
+        if timezone.is_aware(value):
+            return timezone.localtime(value).date()
+        return value.date()
+    return value
 
 
 def month_start(jalali_year, jalali_month):
@@ -51,6 +68,13 @@ def current_period_start():
 
 
 def local_midnight(day):
-    """آغاز `day` به‌صورت datetime آگاه از منطقهٔ زمانی پروژه."""
-    naive = datetime.datetime.combine(day, datetime.time.min)
+    """
+    آغازِ روز محلی `day` به‌صورت datetime آگاه از منطقهٔ زمانی پروژه.
+
+    ورودی می‌تواند `datetime.date` یا `datetime` (آگاه/ساده) باشد؛ پیش از ساخت
+    نیمه‌شب، با `to_local_date` به روز محلی Asia/Tehran تبدیل می‌شود. بنابراین
+    تابع idempotent است: اگر ورودی از پیش نیمه‌شب محلی باشد، دوباره جابه‌جا نمی‌شود.
+    """
+    local_day = to_local_date(day)
+    naive = datetime.datetime.combine(local_day, datetime.time.min)
     return timezone.make_aware(naive, timezone.get_current_timezone())

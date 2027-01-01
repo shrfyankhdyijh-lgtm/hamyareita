@@ -304,13 +304,34 @@ class ProjectHygieneTests(SimpleTestCase):
             self.assertIn(pattern, gitignore)
 
     def test_env_example_documents_every_env_key_used_in_settings(self):
-        """هر متغیری که settings از محیط می‌خواند باید در .env.example مستند باشد."""
-        settings_source = (BASE_DIR / "config" / "settings.py").read_text(encoding="utf-8")
-        used = set(re.findall(r'env(?:_bool|_list)?\(\s*"([A-Z0-9_]+)"', settings_source))
-        self.assertTrue(used, "هیچ متغیر محیطی در settings پیدا نشد")
+        """
+        هر متغیری که settings.py از محیط می‌خواند باید در .env.example مستند باشد.
+        کلیدهای اختیاری هم کافی است به‌صورت کامنت `# KEY=value` آمده باشند؛ تطبیق
+        بر پایهٔ «وجود نام کلید» است، نه فرمت دقیق خط.
+        """
+        used = self.env_keys_used_in_settings()
+        self.assertTrue(used, "هیچ متغیر محیطی در config/settings.py پیدا نشد")
         env_example = (BASE_DIR / ".env.example").read_text(encoding="utf-8")
         missing = sorted(key for key in used if key not in env_example)
-        self.assertEqual(missing, [], f"این متغیرها در .env.example نیستند: {missing}")
+        if missing:
+            self.fail(
+                "این کلیدها در config/settings.py خوانده می‌شوند ولی در .env.example نیستند: "
+                + "، ".join(missing)
+                + " — هر کلید (حتی اختیاری) باید حداقل به شکل کامنت `# KEY=` مستند شود."
+            )
+
+    @staticmethod
+    def env_keys_used_in_settings():
+        """کلیدهایی که settings.py از محیط می‌خواند (env / env_bool / env_list)."""
+        settings_source = (BASE_DIR / "config" / "settings.py").read_text(encoding="utf-8")
+        return set(re.findall(r'env(?:_bool|_list)?\(\s*"([A-Z0-9_]+)"', settings_source))
+
+    def test_optional_env_keys_are_documented_even_when_commented(self):
+        """کلیدهای اختیاری (مثل تنظیمات PostgreSQL) باید حتی به‌صورت کامنت آمده باشند."""
+        env_example = (BASE_DIR / ".env.example").read_text(encoding="utf-8")
+        for key, sample in [("DB_ENGINE", "# DB_ENGINE="), ("DB_CONN_MAX_AGE", "# DB_CONN_MAX_AGE=")]:
+            with self.subTest(key=key):
+                self.assertIn(sample, env_example)
 
     def test_requirements_lists_django_and_drf(self):
         requirements = (BASE_DIR / "requirements.txt").read_text(encoding="utf-8")
