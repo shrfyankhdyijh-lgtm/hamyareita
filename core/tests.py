@@ -361,6 +361,7 @@ class ProjectHygieneTests(SimpleTestCase):
         """
         فاز ۲ سند: `sales.Product`، `sales.Order`، `subscriptions.Plan`، `subscriptions.Subscription`.
         فاز ۳ سند: `core.Profile`، `core.UsedInitData`، `core.Channel`.
+        فاز ۴ سند: `collaboration.Opportunity`.
         مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز نباید
         وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
 
@@ -373,6 +374,7 @@ class ProjectHygieneTests(SimpleTestCase):
             ("core", "Profile"),
             ("core", "UsedInitData"),
             ("core", "Channel"),
+            ("collaboration", "Opportunity"),
             ("sales", "Product"),
             ("sales", "Order"),
             ("subscriptions", "Plan"),

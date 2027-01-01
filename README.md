@@ -6,15 +6,19 @@
 وضعیت فعلی مخزن:
 
 > برچسب فازها: «فاز ۲ سند» = اسکلت بک‌اند، «مدل داده و API فروش» = فاز پیشین،
-> و **فاز ۳ سند (فاز جاری)** = هویت کاربر بر پایهٔ initData ایتا و مالکیت کانال.
-> شرح کامل در بخش «ورود برنامک ایتا (فاز ۳ سند)» و `docs/auth.md` است.
+> «هویت و مالکیت کانال» = فاز پیشین، و **فاز ۴ سند (فاز جاری)** = فرصت‌های همکاری.
+> شرح هویت در بخش «ورود برنامک ایتا (فاز ۳ سند)» و `docs/auth.md`، و شرح فرصت‌ها
+> در بخش «فرصت‌های همکاری (فاز ۴ سند)» و `docs/api_collaboration.md` است.
 
 - **فاز ۲ سند**: اسکلت **Django 5.2 + Django REST Framework**، انتقال شش صفحهٔ استاتیک
   به قالب‌های Django و کامپوننت مشترک ناوبری پایین.
 - **مدل داده و API فروش** (فاز پیشین): مدل‌های `Product`/`Order` و
   `Plan`/`Subscription`، API نسخه‌دار `/api/v1/sales/`، کنترل سقف پلن و مالکیت داده.
-- **فاز ۳ سند (فاز جاری)**: هویت کاربر بر پایهٔ initData ایتا، مدل `Channel` و
-  مالکیت آن، API `/api/v1/auth/` و `/api/v1/channels/`.
+- **هویت و مالکیت کانال** (فاز پیشین): هویت کاربر بر پایهٔ initData ایتا، مدل
+  `Channel` و مالکیت آن، API `/api/v1/auth/` و `/api/v1/channels/`.
+- **فاز ۴ سند (فاز جاری)**: مدل و API «فرصت همکاری» با وضعیت‌های
+  draft/published/archived، مالکیت سمت سرور، فیلتر/مرتب‌سازی و صفحه‌بندی —
+  `/api/v1/opportunities/`.
 
 **UI در این فاز تغییر نکرده است**: قالب‌ها، `static/css/*` و `static/js/*` دست‌نخورده‌اند و
 منطق فعلی صفحات (localStorage و mockها) سرجای خود باقی است. اتصال UI به API کار فاز بعد است.
@@ -100,6 +104,33 @@ GET/PATCH/PUT/DELETE /api/v1/channels/<id>/     # فقط مالک؛ کانال �
 `core.Channel` (مالک + عنوان/معرفی/`eitaa_channel_id`/`is_active`) —
 migration: `core/migrations/0001_initial.py`.
 
+## فرصت‌های همکاری (فاز ۴ سند)
+
+مدل `collaboration.Opportunity` (مالک + کانال + عنوان/توضیحات/دسته/نوع/شرایط +
+وضعیت `draft`/`published`/`archived`) و API نسخه‌دار زیر `/api/v1/opportunities/`.
+قرارداد کامل (جدول مسیرها، انتقال‌های مجاز وضعیت، فیلترها، صفحه‌بندی، خطاها و
+تصمیم‌های فاز) در **`docs/api_collaboration.md`** آمده است.
+
+```
+GET                  /api/v1/opportunities/            # فهرست عمومی: فقط published (ناشناس هم ۲۰۰)
+GET                  /api/v1/opportunities/mine/       # فهرست خود کاربر: همهٔ وضعیت‌ها (واردشده)
+POST                 /api/v1/opportunities/            # ایجاد؛ همیشه draft، مالک از session
+GET/PATCH/PUT/DELETE /api/v1/opportunities/<id>/        # جزئیات/ویرایش/حذف (draft/archived فقط مالک)
+POST                 /api/v1/opportunities/<id>/publish/  # draft/archived → published
+POST                 /api/v1/opportunities/<id>/archive/  # draft/published → archived
+```
+
+- فهرست عمومی فیلترهای `category`, `collaboration_type`, `channel`, `owner`, `q`
+  و مرتب‌سازی whitelist (`published_at`, `created_at`, `title` و معکوس‌ها) دارد؛
+  `status` غیر از `published` در فهرست عمومی → `400 invalid_status_filter`.
+- صفحه‌بندی `page`/`page_size` با سقف ۱۰۰ و ساختار
+  `{"count","next","previous","results"}`؛ `page` نامعتبر → `400 invalid_page`.
+- دسترسی به `draft`/`archived` کاربر دیگر در هیچ مسیری ممکن نیست (`404`)؛
+  `owner` در بدنه → `400 owner_not_allowed` و کانال کاربر دیگر →
+  `400 channel_not_owned`.
+- **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و در این فاز هیچ فایلی
+  در `templates/` و `static/` تغییر نکرده است.
+
 ## مسیرها و نام‌های URL
 
 | مسیر | نام URL | قالب | توضیح |
@@ -115,6 +146,12 @@ migration: `core/migrations/0001_initial.py`.
 | `/api/v1/sales/orders/` | `sales_api:order-list` | — | فهرست/ثبت سفارش |
 | `/api/v1/sales/customers/` | `sales_api:customers` | — | تجمیع مشتریان |
 | `/api/v1/sales/summary/` | `sales_api:summary` | — | آمار فروش |
+| `/api/v1/auth/eitaa/` | `core_api:auth-eitaa` | — | ورود با initData امضاشدهٔ ایتا |
+| `/api/v1/auth/me/` | `core_api:auth-me` | — | مشخصات کاربر احرازشده |
+| `/api/v1/auth/logout/` | `core_api:auth-logout` | — | خروج از حساب |
+| `/api/v1/channels/` | `core_api:channel-list` | — | فهرست/ایجاد کانال کاربر |
+| `/api/v1/opportunities/` | `collaboration_api:opportunity-list` | — | فهرست عمومی/ایجاد فرصت همکاری |
+| `/api/v1/opportunities/mine/` | `collaboration_api:opportunity-mine` | — | فهرست فرصت‌های خود کاربر |
 
 ### ریدایرکت مسیرهای قدیمی
 
@@ -130,7 +167,7 @@ migration: `core/migrations/0001_initial.py`.
 | `/collaboration.html` | `/collaboration/` |
 | `/profile.html` | `/profile/` |
 
-## مدل داده (فاز جاری)
+## مدل داده
 
 | اپ | مدل | نکته |
 |---|---|---|
@@ -138,6 +175,10 @@ migration: `core/migrations/0001_initial.py`.
 | `sales` | `Order` | محصول اختیاری (`SET_NULL`)، snapshot نام و قیمت، تعداد، مبلغ کل محاسبه‌شده در سرور، وضعیت چهارگانه، `completed_at` |
 | `subscriptions` | `Plan` | چهار پلن `free`/`basic`/`pro`/`max` با سقف‌های سند؛ بارگذاری با data migration |
 | `subscriptions` | `Subscription` | پلن، وضعیت، بازهٔ مصرف و شمارنده‌های مصرف |
+| `core` | `Profile` | هویت کاربر ایتا (`eitaa_user_id` یکتا)، نام/زبان، بدون شمارهٔ تلفن |
+| `core` | `UsedInitData` | `hash` یکتا برای جلوگیری از بازپخش initData |
+| `core` | `Channel` | کانال کاربر (مالک `PROTECT`)، شناسهٔ ایتا (nullable/unique)، فعال/غیرفعال |
+| `collaboration` | `Opportunity` | فرصت همکاری: مالک + کانال، دسته/نوع (whitelist)، وضعیت `draft`/`published`/`archived`، `published_at` |
 
 همهٔ مدل‌های کسب‌وکار `owner` دارند و کوئری‌ها همیشه به مالک درخواست‌کننده محدود می‌شوند
 (دادهٔ کاربر دیگر → `404`). مبالغ با `DecimalField(max_digits=12, decimal_places=0)` ذخیره
@@ -318,10 +359,13 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
 - **فایل‌های مرجع**: پوشهٔ `HTML/HTML` و آرشیوهای `.rar` دست‌نخورده‌اند.
 - **`tools/migrate_templates.py`**: ابزار یک‌بارهٔ انتقال HTML به قالب. پس از این فاز
   قالب‌ها را دستی ویرایش کنید؛ اجرای دوبارهٔ این ابزار ویرایش‌های دستی را بازنویسی می‌کند.
-- **دامنهٔ فاز جاری (فاز ۳ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
-  (اعتبارسنجی initData ایتا) و کانال پیاده شده‌اند. مدل‌های `ContentGeneration`،
-  `CollaborationOpportunity`، `CollaborationRequest` و `Notification` به فازهای بعد
-  موکول شده‌اند؛ پرداخت، اتصال واقعی ایتا، پیام خوش‌آمدگویی و AI واقعی پیاده نشده‌اند.
+- **دامنهٔ فاز جاری (فاز ۴ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
+  (اعتبارسنجی initData ایتا)، کانال و **فرصت همکاری**
+  (`collaboration.Opportunity`) پیاده شده‌اند. مدل‌های `ContentGeneration`،
+  `CollaborationRequest` و `Notification` به فازهای بعد موکول شده‌اند؛ پرداخت،
+  اتصال واقعی ایتا، پیام خوش‌آمدگویی و AI واقعی پیاده نشده‌اند.
+  (سند فازبندی نام `CollaborationOpportunity` را به کار می‌برد؛ در کد این مدل
+  `collaboration.Opportunity` نام گرفته است.)
 - **بازهٔ مصرف پلن**: بر مبنای **ماه شمسی** و ساعت محلی `Asia/Tehran` است
   (`subscriptions/periods.py` نقطهٔ واحد تعریف بازه؛ تبدیل تقویم با `jdatetime`).
   شمارش سقف ماهانه از `created_at` سفارش‌های بازهٔ جاری انجام می‌شود.
@@ -344,8 +388,10 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
   نامناسب است و **در فاز انتشار باید بازنگری شود**. در این فاز دست نخورده باقی مانده.
 - **HTTPS و عدم ریدایرکت لینک دکمه**: دامنه باید HTTPS باشد و URL دکمهٔ ایتا نباید
   ریدایرکت شود (مرجع: `eitaa_docs/33_publishing_requirements.md`).
-- **احراز هویت برنامک**: اعتبارسنجی `initData` امضاشده با HMAC-SHA256 و توکن ربات،
-  سمت سرور (مرجع: `eitaa_docs/17_authorization_via_hash.md`). در این فاز پیاده نشده است.
+- **احراز هویت برنامک**: اعتبارسنجی `initData` امضاشده با HMAC-SHA256 و توکن ربات
+  سمت سرور پیاده شده است (فاز ۳ سند؛ `core/eitaa_auth.py` و `docs/auth.md`)؛ برای
+  فعال شدن ورود واقعی، `EITAA_BOT_TOKEN` باید از پنل ایتا گرفته و در `.env` قرار
+  گیرد (مرجع: `eitaa_docs/17_authorization_via_hash.md`).
 - **الزامات فروشگاهی ایتا**: نماد اعتماد الکترونیکی و پرداخت خارج از ایتا با
   `openLink()` و کد تخفیف ۱۰۰٪ برای بازبین‌ها (مرجع: `eitaa_docs/33_publishing_requirements.md`).
 - **متغیرهای safe-area و BackButton**: استفاده از `--tg-safe-area-inset-*` و
