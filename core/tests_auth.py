@@ -329,8 +329,8 @@ class EitaaLoginApiTests(TestCase):
         self.assertEqual(Profile.objects.count(), 0)
 
     def test_anonymous_me_and_logout_are_rejected(self):
-        self.assertIn(self.client.get(ME_URL).status_code, (401, 403))
-        self.assertIn(self.client.post(LOGOUT_URL).status_code, (401, 403))
+        self.assertEqual(self.client.get(ME_URL).status_code, 403)
+        self.assertEqual(self.client.post(LOGOUT_URL).status_code, 403)
 
     @override_settings(EITAA_BOT_TOKEN=FAKE_BOT_TOKEN)
     def test_logout_ends_the_session(self):
@@ -338,7 +338,7 @@ class EitaaLoginApiTests(TestCase):
         self.assertEqual(self.client.get(ME_URL).status_code, 200)
         logout = self.client.post(LOGOUT_URL)
         self.assertEqual(logout.status_code, 200, logout.data)
-        self.assertIn(self.client.get(ME_URL).status_code, (401, 403))
+        self.assertEqual(self.client.get(ME_URL).status_code, 403)
 
     @override_settings(EITAA_BOT_TOKEN=FAKE_BOT_TOKEN)
     def test_get_me_does_not_allow_post(self):
@@ -352,4 +352,4 @@ class EitaaLoginApiTests(TestCase):
         self.assertEqual(self.client.get("/api/v1/sales/orders/").status_code, 200)
         self.assertEqual(self.client.get("/api/v1/sales/products/").status_code, 200)
         anonymous = APIClient()
-        self.assertIn(anonymous.get("/api/v1/sales/orders/").status_code, (401, 403))
+        self.assertEqual(anonymous.get("/api/v1/sales/orders/").status_code, 403)

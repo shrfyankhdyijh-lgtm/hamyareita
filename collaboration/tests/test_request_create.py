@@ -55,7 +55,7 @@ class RequestCreateTests(CollaborationApiTestCase):
     def test_anonymous_is_rejected(self):
         opportunity = self.opportunity_for_requests()
         response = self.post_request(opportunity, client=self.anonymous)
-        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(response.status_code, 403, response.data)
         self.assertEqual(CollaborationRequest.objects.count(), 0)
 
     def test_non_published_opportunities_are_404(self):

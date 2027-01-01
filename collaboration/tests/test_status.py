@@ -124,6 +124,6 @@ class OpportunityStatusTests(CollaborationApiTestCase):
                 response = self.anonymous.post(
                     f"{self.detail_url(opportunity)}{action_name}/", {}, format="json"
                 )
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
         opportunity.refresh_from_db()
         self.assertEqual(opportunity.status, Opportunity.Status.DRAFT)

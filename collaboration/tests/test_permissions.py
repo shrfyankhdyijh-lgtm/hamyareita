@@ -8,7 +8,7 @@ from collaboration.tests.utils import (
 
 
 class AccessMatrixTests(CollaborationApiTestCase):
-    """ناشناس ۴۰۱/۴۰۳، کاربر دیگر ۴۰۴، مالک ۲۰۰/۲۰۱/۲۰۴."""
+    """ناشناس ۴۰۳، کاربر دیگر ۴۰۴، مالک ۲۰۰/۲۰۱/۲۰۴."""
 
     def test_read_routes_are_open_for_published_items(self):
         opportunity = self.make_published()
@@ -32,7 +32,7 @@ class AccessMatrixTests(CollaborationApiTestCase):
                     response = getattr(self.anonymous, method)(url)
                 else:
                     response = getattr(self.anonymous, method)(url, body, format="json")
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
     def test_other_user_gets_404_on_every_write_route(self):
         opportunity = self.make_opportunity()

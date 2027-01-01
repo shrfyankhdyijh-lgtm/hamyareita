@@ -27,7 +27,7 @@ class AnonymousAccessTests(SalesApiTestCase):
         for method, url in self.ROUTES:
             with self.subTest(method=method, url=url):
                 response = getattr(anonymous, method)(url, {}, format="json")
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
     def test_anonymous_detail_routes_are_rejected(self):
         product = self.make_product()
@@ -41,7 +41,7 @@ class AnonymousAccessTests(SalesApiTestCase):
         ]:
             with self.subTest(url=url):
                 response = anonymous.get(url)
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
 
 class OwnershipIsolationTests(SalesApiTestCase):

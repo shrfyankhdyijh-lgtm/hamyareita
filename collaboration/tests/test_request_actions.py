@@ -56,7 +56,7 @@ class CancelRequestTests(CollaborationApiTestCase):
     def test_anonymous_cancel_is_rejected(self):
         collaboration_request = self.make_request()
         response = self.request_action("cancel", collaboration_request, client=self.anonymous)
-        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(response.status_code, 403, response.data)
 
     def test_cancel_is_only_valid_from_pending(self):
         for prepare in ("accepted", "rejected", "cancelled"):
@@ -137,7 +137,7 @@ class AcceptRejectTests(CollaborationApiTestCase):
         for action in ("accept", "reject"):
             with self.subTest(action=action):
                 response = self.request_action(action, collaboration_request, client=self.anonymous)
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
     def test_status_in_body_is_not_accepted(self):
         collaboration_request = self.make_request()

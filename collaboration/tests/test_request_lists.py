@@ -76,7 +76,7 @@ class RequestListTests(CollaborationApiTestCase):
         for url in (REQUESTS_RECEIVED_URL, REQUESTS_SENT_URL):
             with self.subTest(url=url):
                 response = self.anonymous.get(url)
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
     def test_status_filter_and_invalid_value(self):
         pending = self.make_request()
@@ -177,7 +177,7 @@ class RequestDetailTests(CollaborationApiTestCase):
             404,
         )
         response = self.anonymous.get(self.request_detail_url(collaboration_request))
-        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(response.status_code, 403, response.data)
 
     def test_missing_request_is_404(self):
         self.assertEqual(

@@ -59,7 +59,7 @@ class OpportunityCreateTests(CollaborationApiTestCase):
 
     def test_anonymous_cannot_create(self):
         response = self.anonymous.post(OPPORTUNITIES_URL, self.payload(), format="json")
-        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(response.status_code, 403, response.data)
         self.assertEqual(Opportunity.objects.count(), 0)
 
     def test_channel_of_another_user_is_rejected(self):

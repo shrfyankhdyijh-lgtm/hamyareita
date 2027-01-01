@@ -85,7 +85,7 @@ class MineListTests(CollaborationApiTestCase):
     def test_mine_requires_authentication(self):
         self.make_opportunity()
         response = self.anonymous.get(MINE_URL)
-        self.assertIn(response.status_code, (401, 403))
+        self.assertEqual(response.status_code, 403, response.data)
 
     def test_mine_status_filter_accepts_every_valid_status(self):
         self.make_opportunity(title="پیش‌نویس")

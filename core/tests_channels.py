@@ -37,7 +37,7 @@ class ChannelApiTestCase(TestCase):
 
 
 class ChannelAccessMatrixTests(ChannelApiTestCase):
-    """ناشناس ۴۰۱/۴۰۳، کاربر دیگر ۴۰۴، مالک ۲۰۰/۲۰۱/۲۰۴ (AC-13)."""
+    """ناشناس ۴۰۳، کاربر دیگر ۴۰۴، مالک ۲۰۰/۲۰۱/۲۰۴ (AC-13)."""
 
     def test_anonymous_is_rejected_on_every_route(self):
         channel = self.make_channel()
@@ -51,7 +51,7 @@ class ChannelAccessMatrixTests(ChannelApiTestCase):
         for method, url in requests:
             with self.subTest(method=method, url=url):
                 response = getattr(self.anonymous, method)(url, {}, format="json")
-                self.assertIn(response.status_code, (401, 403))
+                self.assertEqual(response.status_code, 403, response.data)
 
     def test_owner_can_create_read_update_and_delete(self):
         created = self.client.post(

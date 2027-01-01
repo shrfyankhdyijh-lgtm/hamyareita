@@ -64,7 +64,7 @@
 |---|---|---|---|---|
 | POST | `/api/v1/auth/eitaa/` | `{"init_data": "<string>"}` | `200 {"user": {...}}` | ورود؛ CSRF-exempt؛ منطقاً روی HTTPS |
 | POST | `/api/v1/auth/logout/` | — | `200 {"detail": "..."}` | نیازمند session + CSRF |
-| GET | `/api/v1/auth/me/` | — | `200 {"user": {...}}` | ۴۰۱/۴۰۳ برای ناشناس |
+| GET | `/api/v1/auth/me/` | — | `200 {"user": {...}}` | ۴۰۳ برای ناشناس |
 
 شکل خروجی `user`:
 
