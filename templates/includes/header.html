@@ -1,0 +1,68 @@
+{% firstof header_variant "brand" as variant %}
+{% firstof brand_logo_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/brand_logo.jpeg" as logo_url %}
+{% firstof avatar_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/02_avatar_placeholder.png" as avatar_img %}
+{% firstof back_icon_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/10_chevron_orange.png" as back_img %}
+{% firstof header_title "همیار کانال" as title_text %}
+{% firstof header_subtitle "دستیار فروش و مدیریت کانال‌های ایتا" as subtitle_text %}
+{% if variant == "profile" %}
+  <header class="app-header">
+    <div class="header-brand">
+      <img
+        src="{{ logo_url }}"
+        alt="لوگوی همیار کانال"
+        class="brand-logo"
+      >
+      <h1 class="header-title">{{ title_text }}</h1>
+    </div>
+
+    <button type="button" class="back-btn" id="backBtn" aria-label="بازگشت">
+      <img src="{{ back_img }}" alt="بازگشت">
+    </button>
+  </header>
+{% elif variant == "brand-split" %}
+  <header class="app-header">
+    {# سمت راست: لوگو و عنوان‌ها #}
+    <div class="header-right-group">
+      <a href="{% url 'core:home' %}" aria-label="همیار کانال" style="display:flex;">
+        <img
+          src="{{ logo_url }}"
+          alt="لوگوی همیار کانال"
+          class="brand-logo"
+        >
+      </a>
+      <div class="brand-text">
+        <span class="brand-title">{{ title_text }}</span>
+        <span class="brand-subtitle">{{ subtitle_text }}</span>
+      </div>
+    </div>
+
+    {# سمت چپ: پروفایل #}
+    <a href="{% url 'core:profile' %}" class="header-profile" aria-label="پروفایل کاربری">
+      <img
+        src="{{ avatar_img }}"
+        alt="پروفایل"
+      >
+    </a>
+  </header>
+{% else %}
+  <header class="app-header">
+    <a href="{% url 'core:home' %}" class="header-brand" aria-label="همیار کانال">
+      <img
+        src="{{ logo_url }}"
+        alt="لوگوی همیار کانال"
+        class="brand-logo"
+      >
+      <div class="brand-text">
+        <span class="brand-title">{{ title_text }}</span>
+        <span class="brand-subtitle">{{ subtitle_text }}</span>
+      </div>
+    </a>
+
+    <a href="{% url 'core:profile' %}" class="header-profile" aria-label="پروفایل کاربری">
+      <img
+        src="{{ avatar_img }}"
+        alt="پروفایل"
+      >
+    </a>
+  </header>
+{% endif %}

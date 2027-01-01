@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  {% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">{% endblock %}
+  <title>{% block title %}همیار کانال{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  {% block extra_head %}{% endblock %}
+  {# استایل اختصاصی هر صفحه، عیناً از فایل HTML فعلی منتقل شده است #}
+  {% block extra_css %}{% endblock %}
+  {# استایل نوار ناوبری مشترک؛ بعد از استایل صفحه می‌آید تا توکن‌ها یکدست بمانند #}
+  <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+</head>
+<body>
+  <div class="app-shell">
+    {# هدر مشترک؛ مقادیر ظاهری آن از ویو به قالب داده می‌شود تا واگرایی صفحات حفظ شود #}
+    {% block app_header %}{% include "includes/header.html" %}{% endblock %}
+    <main class="main-content"{% block main_attrs %}{% endblock %}>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  {% block body_after_shell %}{% endblock %}
+
+  {# کامپوننت مشترک ناوبری پایین — یک منبع واحد برای همه صفحات، از جمله پروفایل #}
+  {% include "includes/bottom_nav.html" %}
+
+  <script src="{% static 'js/nav.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

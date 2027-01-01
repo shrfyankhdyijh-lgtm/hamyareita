@@ -1,0 +1,44 @@
+"""مسیرهای ریشه پروژه «همیار کانال»."""
+from django.urls import include, path
+from django.views.generic import RedirectView
+
+from core.views import health
+
+urlpatterns = [
+    path("health/", health, name="health"),
+
+    path("", include("core.urls")),
+    path("sales/", include("sales.urls")),
+    path("analytics/", include("analytics.urls")),
+    path("content/", include("content_tools.urls")),
+    path("collaboration/", include("collaboration.urls")),
+
+    # ------------------------------------------------------------------
+    # سازگاری با مسیرهای قدیمی *.html نسخه استاتیک (ریدایرکت دائمی 301).
+    # پرس‌وجوها (مثل sales.html?view=products) با query_string=True منتقل می‌شوند.
+    # ------------------------------------------------------------------
+    path(
+        "index.html",
+        RedirectView.as_view(pattern_name="core:home", permanent=True, query_string=True),
+    ),
+    path(
+        "sales.html",
+        RedirectView.as_view(pattern_name="sales:index", permanent=True, query_string=True),
+    ),
+    path(
+        "analytics.html",
+        RedirectView.as_view(pattern_name="analytics:index", permanent=True, query_string=True),
+    ),
+    path(
+        "content.html",
+        RedirectView.as_view(pattern_name="content_tools:index", permanent=True, query_string=True),
+    ),
+    path(
+        "collaboration.html",
+        RedirectView.as_view(pattern_name="collaboration:index", permanent=True, query_string=True),
+    ),
+    path(
+        "profile.html",
+        RedirectView.as_view(pattern_name="core:profile", permanent=True, query_string=True),
+    ),
+]

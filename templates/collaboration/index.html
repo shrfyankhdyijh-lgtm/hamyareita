@@ -1,0 +1,949 @@
+{% extends "base.html" %}
+
+{% block title %}شبکه همکاری | همیار کانال{% endblock %}
+
+{% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-tint: rgba(255, 107, 0, 0.10);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --bg-banner-start: #FFF5E8;
+      --bg-banner-end: #FFECD4;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --header-height: 68px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a, button, input {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* هدر مشترک (لوگو و ساختار دقیق مطابق صفحه اصلی) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      direction: rtl;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-profile {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--primary);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+    }
+
+    .header-profile img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* محتوای اصلی */
+    .main-content {
+      flex: 1;
+      padding: 16px 14px 32px;
+      background: linear-gradient(180deg, #FFF4E6 0%, #FFFFFF 18%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    /* بنر معرفی */
+    .intro-banner {
+      background: linear-gradient(135deg, var(--bg-banner-start) 0%, var(--bg-banner-end) 100%);
+      border: 1px solid #FDE2C4;
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .intro-text {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.45;
+      text-align: right;
+      flex: 1;
+    }
+
+    .intro-megaphone {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    /* کادر جست‌وجو */
+    .search-wrap {
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      border-radius: 999px;
+      padding: 0 16px;
+      height: 48px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .search-wrap img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    .search-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13.5px;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    /* فیلتر دسته‌بندی */
+    .category-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      direction: rtl;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex-shrink: 0;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .cat-btn img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(255, 107, 0, 0.25);
+    }
+
+    /* لیست کانال‌ها */
+    .channels-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .channel-card {
+      background: #FFFFFF;
+      border: 1px solid #F1F2F4;
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .channel-actions-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-left: 10px;
+      border-left: 1px solid #EEF0F3;
+      flex-shrink: 0;
+    }
+
+    .btn-collab {
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.22);
+    }
+
+    .btn-collab.requested {
+      background: #FFF3E3;
+      color: var(--primary-dark);
+      border: 1px solid #FDBA74;
+      box-shadow: none;
+    }
+
+    .btn-collab img,
+    .btn-view img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .btn-view {
+      border: 1px solid #FDBA74;
+      border-radius: 999px;
+      background: #FFF9F2;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .channel-info-col {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .channel-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .channel-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .channel-meta .dot-orange {
+      color: var(--primary);
+      margin: 0 4px;
+    }
+
+    .channel-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .channel-avatar-wrap {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid #F3F4F6;
+    }
+
+    .channel-avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* بنر درخواست‌های من */
+    .my-requests-banner {
+      background: linear-gradient(135deg, #FFF7EC 0%, #FFEDD5 100%);
+      border: 1px solid #FDE2C4;
+      border-radius: 20px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      direction: rtl;
+    }
+
+    .arrow-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .arrow-circle img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    .my-req-text {
+      flex: 1;
+      text-align: right;
+    }
+
+    .my-req-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .my-req-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .clipboard-icon {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 26px 14px;
+      background: #FAFAFA;
+      border: 1px dashed #D1D5DB;
+      border-radius: 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* مودال‌ها */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.52);
+      z-index: 300;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+      text-align: right;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #F3F4F6;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .req-item {
+      border: 1px solid #ECEEF2;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .req-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .st-pending { background: #FFEDD5; color: #C2410C; }
+    .st-accepted { background: #DCFCE7; color: #15803D; }
+    .st-rejected { background: #FEE2E2; color: #B91C1C; }
+    .st-cancelled { background: #F3F4F6; color: #4B5563; }
+
+    .btn-cancel-req {
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-confirm {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid #D1D5DB;
+      border-radius: 14px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 500;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+      <!-- بنر معرفی -->
+      <section class="intro-banner">
+        <h1 class="intro-text">کانال‌های مناسب برای رشد و تبلیغات را پیدا کن.</h1>
+        <img
+          src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/02_megaphone.png"
+          alt=""
+          class="intro-megaphone"
+        >
+      </section>
+
+      <!-- جست‌وجو -->
+      <div class="search-wrap">
+        <input type="search" id="searchInput" placeholder="نام یا موضوع کانال را جست‌وجو کن" aria-label="جست‌وجوی کانال">
+        <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/03_search.png" alt="جست‌وجو">
+      </div>
+
+      <!-- فیلتر دسته‌بندی -->
+      <div class="category-tabs" role="tablist" aria-label="دسته‌بندی کانال‌ها">
+        <button type="button" class="cat-btn active" data-category="همه">همه</button>
+        <button type="button" class="cat-btn" data-category="فروشگاهی">
+          <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/05_category_shopping.png" alt="">
+          <span>فروشگاهی</span>
+        </button>
+        <button type="button" class="cat-btn" data-category="آموزشی">
+          <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/06_category_education.png" alt="">
+          <span>آموزشی</span>
+        </button>
+        <button type="button" class="cat-btn" data-category="سرگرمی">
+          <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/07_category_entertainment.png" alt="">
+          <span>سرگرمی</span>
+        </button>
+        <button type="button" class="cat-btn" data-category="خدماتی">
+          <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/08_category_services.png" alt="">
+          <span>خدماتی</span>
+        </button>
+      </div>
+
+      <!-- فهرست کانال‌ها -->
+      <section class="channels-list" id="channelsList" aria-label="فهرست کانال‌ها"></section>
+
+      <!-- درخواست‌های من -->
+      <button type="button" class="my-requests-banner" id="openRequestsBtn">
+        <span class="arrow-circle" aria-hidden="true">
+          <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/15_arrow_left.png" alt="">
+        </span>
+        <div class="my-req-text">
+          <div class="my-req-title">درخواست‌های من</div>
+          <div class="my-req-sub" id="myRequestsSummary">مشاهده وضعیت درخواست‌های همکاری شما</div>
+        </div>
+        <img
+          src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/16_my_requests_clipboard.png"
+          alt=""
+          class="clipboard-icon"
+        >
+      </button>
+    {% endblock %}
+
+{% block body_after_shell %}
+<!-- مودال تأیید درخواست همکاری -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">تأیید درخواست همکاری</h2>
+        <button type="button" class="modal-close" id="closeConfirmBtn">&times;</button>
+      </div>
+      <p id="confirmMessage" style="font-size:13.5px;color:#4B5563;line-height:1.7;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelConfirmBtn">انصراف</button>
+        <button type="button" class="btn-confirm" id="acceptConfirmBtn">ارسال درخواست</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال درخواست‌های من -->
+  <div class="modal-backdrop" id="requestsModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">درخواست‌های همکاری من</h2>
+        <button type="button" class="modal-close" id="closeRequestsBtn">&times;</button>
+      </div>
+      <div id="requestsListContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+      const STORAGE_KEY = 'eitaa_collaboration_requests';
+
+      const CHANNELS = [
+        {
+          id: 'CH-1',
+          name: 'دانش و یادگیری',
+          category: 'آموزشی',
+          description: 'آموزش‌های کاربردی و نکات مهم درسی برای دانش‌آموزان و داوطلبان.',
+          memberCount: 52000,
+          avatar: 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/09_education_book.png',
+          eitaaLink: 'https://eitaa.com/'
+        },
+        {
+          id: 'CH-2',
+          name: 'فروشگاه آنلاین',
+          category: 'فروشگاهی',
+          description: 'تخفیف‌ها و پیشنهادهای ویژه محصولات منتخب با ارسال سریع.',
+          memberCount: 87000,
+          avatar: 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/10_online_shop_discount.png',
+          eitaaLink: 'https://eitaa.com/'
+        },
+        {
+          id: 'CH-3',
+          name: 'سرگرمی و طنز',
+          category: 'سرگرمی',
+          description: 'لحظه‌های شاد، چالش‌ها و محتوای سرگرم‌کننده روزانه.',
+          memberCount: 63000,
+          avatar: 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/11_entertainment_emoji.png',
+          eitaaLink: 'https://eitaa.com/'
+        },
+        {
+          id: 'CH-4',
+          name: 'خدمات کسب‌وکار ایتا',
+          category: 'خدماتی',
+          description: 'طراحی، پشتیبانی و مشاوره رشد برای مدیران کانال‌ها و فروشگاه‌ها.',
+          memberCount: 31000,
+          avatar: 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/08_category_services.png',
+          eitaaLink: 'https://eitaa.com/'
+        }
+      ];
+
+      let activeCategory = 'همه';
+      let searchQuery = '';
+      let pendingChannel = null;
+
+      const channelsListEl = document.getElementById('channelsList');
+      const confirmModalEl = document.getElementById('confirmModal');
+      const requestsModalEl = document.getElementById('requestsModal');
+      const toastEl = document.getElementById('toast');
+
+      function toFaDigits(val) {
+        return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function loadRequests() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRequests(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function getActiveRequestForChannel(channelId) {
+        const list = loadRequests();
+        return list.find(r => r.channelId === channelId && r.status !== 'لغوشده');
+      }
+
+      function updateSummary() {
+        const list = loadRequests();
+        const activeCount = list.filter(r => r.status === 'در انتظار پاسخ').length;
+        const summaryEl = document.getElementById('myRequestsSummary');
+        summaryEl.textContent = list.length
+          ? `${toFaDigits(list.length)} درخواست ثبت‌شده (${toFaDigits(activeCount)} در انتظار پاسخ)`
+          : 'مشاهده وضعیت درخواست‌های همکاری شما';
+      }
+
+      function renderChannels() {
+        updateSummary();
+        const q = searchQuery.trim().toLowerCase();
+
+        const filtered = CHANNELS.filter(ch => {
+          const matchCat = activeCategory === 'همه' || ch.category === activeCategory;
+          const matchSearch = !q || [ch.name, ch.category, ch.description].some(t => t.toLowerCase().includes(q));
+          return matchCat && matchSearch;
+        });
+
+        if (!filtered.length) {
+          channelsListEl.innerHTML = '<div class="empty-box">کانالی با این عبارت یا دسته‌بندی یافت نشد.</div>';
+          return;
+        }
+
+        channelsListEl.innerHTML = filtered.map((ch, idx) => {
+          const existing = getActiveRequestForChannel(ch.id);
+          const handshakeIcon = idx % 2 === 0
+            ? 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/12_handshake_button_1.png'
+            : 'https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/13_handshake_button_2.png';
+
+          const membersFa = toFaDigits(Math.round(ch.memberCount / 1000)) + ' هزار عضو';
+          const btnClass = existing ? 'btn-collab requested' : 'btn-collab';
+          const btnLabel = existing ? existing.status : 'درخواست همکاری';
+
+          return `
+            <article class="channel-card">
+              <div class="channel-actions-col">
+                <button type="button" class="${btnClass}" data-collab-id="${ch.id}">
+                  <img src="${handshakeIcon}" alt="">
+                  <span>${btnLabel}</span>
+                </button>
+                <a href="${ch.eitaaLink}" target="_blank" rel="noopener noreferrer" class="btn-view">
+                  <img src="https://s21.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/همکاری/14_eye_view_button.png" alt="">
+                  <span>مشاهده کانال</span>
+                </a>
+              </div>
+
+              <div class="channel-info-col">
+                <h2 class="channel-name">${ch.name}</h2>
+                <div class="channel-meta">${ch.category}<span class="dot-orange">&bull;</span>${membersFa}</div>
+                <p class="channel-desc">${ch.description}</p>
+              </div>
+
+              <div class="channel-avatar-wrap">
+                <img src="${ch.avatar}" alt="${ch.name}">
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderRequestsModal() {
+        const container = document.getElementById('requestsListContainer');
+        const list = loadRequests();
+
+        if (!list.length) {
+          container.innerHTML = '<div class="empty-box">هنوز درخواست همکاری ثبت نکرده‌اید.</div>';
+          return;
+        }
+
+        const badgeClass = (status) => {
+          if (status === 'پذیرفته‌شده') return 'st-accepted';
+          if (status === 'ردشده') return 'st-rejected';
+          if (status === 'لغوشده') return 'st-cancelled';
+          return 'st-pending';
+        };
+
+        container.innerHTML = list.map(req => `
+          <div class="req-item">
+            <div>
+              <div style="font-size:14px;font-weight:800;">${req.channelName}</div>
+              <div style="font-size:11px;color:#6B7280;margin-top:2px;">${req.category} • ${toFaDigits(req.createdAt)}</div>
+              ${req.status === 'در انتظار پاسخ'
+                ? `<button type="button" class="btn-cancel-req" data-cancel-id="${req.id}">لغو درخواست</button>`
+                : ''}
+            </div>
+            <span class="req-status ${badgeClass(req.status)}">${req.status}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderChannels();
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = btn.dataset.category;
+          renderChannels();
+        });
+      });
+
+      channelsListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-collab-id]');
+        if (!btn) return;
+        const ch = CHANNELS.find(c => c.id === btn.dataset.collabId);
+        if (!ch) return;
+
+        if (getActiveRequestForChannel(ch.id)) {
+          showToast('درخواست همکاری برای این کانال قبلاً ثبت شده است.');
+          return;
+        }
+
+        pendingChannel = ch;
+        document.getElementById('confirmMessage').textContent =
+          `آیا از ارسال درخواست همکاری برای کانال «${ch.name}» (${ch.category}) مطمئن هستید؟`;
+        confirmModalEl.classList.add('open');
+      });
+
+      function closeConfirm() {
+        pendingChannel = null;
+        confirmModalEl.classList.remove('open');
+      }
+
+      document.getElementById('closeConfirmBtn').addEventListener('click', closeConfirm);
+      document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirm);
+      confirmModalEl.addEventListener('click', (e) => {
+        if (e.target === confirmModalEl) closeConfirm();
+      });
+
+      document.getElementById('acceptConfirmBtn').addEventListener('click', () => {
+        if (!pendingChannel) return;
+        if (getActiveRequestForChannel(pendingChannel.id)) {
+          closeConfirm();
+          showToast('درخواست تکراری مجاز نیست.');
+          return;
+        }
+
+        const list = loadRequests();
+        list.unshift({
+          id: 'REQ-' + Date.now().toString().slice(-5),
+          channelId: pendingChannel.id,
+          channelName: pendingChannel.name,
+          category: pendingChannel.category,
+          status: 'در انتظار پاسخ',
+          createdAt: new Date().toLocaleDateString('fa-IR')
+        });
+        saveRequests(list);
+        closeConfirm();
+        renderChannels();
+        showToast('درخواست همکاری با وضعیت «در انتظار پاسخ» ثبت شد.');
+      });
+
+      document.getElementById('openRequestsBtn').addEventListener('click', () => {
+        renderRequestsModal();
+        requestsModalEl.classList.add('open');
+      });
+
+      document.getElementById('closeRequestsBtn').addEventListener('click', () => {
+        requestsModalEl.classList.remove('open');
+      });
+
+      requestsModalEl.addEventListener('click', (e) => {
+        if (e.target === requestsModalEl) requestsModalEl.classList.remove('open');
+      });
+
+      document.getElementById('requestsListContainer').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cancel-id]');
+        if (!btn) return;
+        const list = loadRequests();
+        const item = list.find(r => r.id === btn.dataset.cancelId);
+        if (item && item.status === 'در انتظار پاسخ') {
+          item.status = 'لغوشده';
+          saveRequests(list);
+          renderRequestsModal();
+          renderChannels();
+          showToast('درخواست همکاری لغو شد.');
+        }
+      });
+
+      renderChannels();
+    })();
+</script>
+{% endblock %}

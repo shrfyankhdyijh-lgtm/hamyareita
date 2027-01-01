@@ -1,0 +1,1076 @@
+{% extends "base.html" %}
+
+{% block title %}پروفایل | همیار کانال{% endblock %}
+
+{% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --header-height: 68px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a, button, input {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* هدر مستقل با لوگوی دقیق صفحه اصلی */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 14px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .back-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #F1F2F4;
+      background: #FFF7ED;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .back-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    /* محتوای اصلی */
+    .main-content {
+      flex: 1;
+      padding: 16px 14px 32px;
+      background: linear-gradient(180deg, #FFF3E3 0%, #FFFFFF 20%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .card-box {
+      background: #FFFFFF;
+      border: 1px solid #F1F2F4;
+      border-radius: 22px;
+      padding: 5px;
+      box-shadow: var(--shadow-card);
+      text-align: right;
+    }
+
+    /* اطلاعات کاربر */
+    .user-card {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .avatar-main {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2.5px solid #FF6B0000;
+      object-fit: cover;
+      background: #FFF4E6;
+    }
+
+    .avatar-edit-btn {
+      position: absolute;
+      bottom: -2px;
+      left: -2px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .avatar-edit-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .user-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .user-phone img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .auth-badge {
+      font-size: 16px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .auth-active {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+
+    .auth-logged-out {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+
+    /* اطلاعات فروشگاه */
+    .store-card {
+      background: linear-gradient(135deg, #FFF8EF 0%, #FFF1DE 100%);
+      border: 1px solid #FDE2C4;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .store-illustration {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .store-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .store-header-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .store-header-line img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
+    .store-name {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .store-link-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      direction: ltr;
+    }
+
+    .store-link-line img {
+      width: 15px;
+      height: 15px;
+      object-fit: contain;
+    }
+
+    /* اشتراک فعلی */
+    .usage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .usage-box {
+      background: #FFF9F2;
+      border: 1px solid #FFEDD5;
+      border-radius: 16px;
+      padding: 5px 6px;
+      text-align: center;
+    }
+
+    .usage-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .usage-lbl {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* عنوان بخش پلن‌ها */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .section-heading img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    /* کارت‌های اشتراک ۲×۲ */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .plan-card {
+      position: relative;
+      background: #FFFFFF;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      border: 1.5px solid #E5E7EB;
+    }
+
+    .plan-card.plan-free { border-color: #BFDBFE; }
+    .plan-card.plan-basic { border-color: #A7F3D0; }
+    .plan-card.plan-pro { border-color: #FDBA74; }
+    .plan-card.plan-max { border-color: #DDD6FE; }
+
+    .plan-banner {
+      padding: 4px 4px 4px;
+      text-align: center;
+      position: relative;
+    }
+
+    .plan-free .plan-banner { background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%); }
+    .plan-basic .plan-banner { background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%); }
+    .plan-pro .plan-banner { background: linear-gradient(180deg, #FFF3E3 0%, #FFFFFF 100%); }
+    .plan-max .plan-banner { background: linear-gradient(180deg, #F5F3FF 0%, #FFFFFF 100%); }
+
+    .ribbon-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .ribbon-featured {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .ribbon-current {
+      background: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .ribbon-badge img {
+      width: 12px;
+      height: 12px;
+      object-fit: contain;
+    }
+
+    .plan-icon {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 4px;
+    }
+
+    .plan-name {
+      font-size: 15.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .plan-price-tag {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .plan-features {
+      list-style: none;
+      padding: 4px 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.35;
+    }
+
+    .plan-features li img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .plan-action-wrap {
+      padding: 0 10px 12px;
+    }
+
+    .plan-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .plan-btn.upgrade {
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+    }
+
+    .plan-btn.current {
+      background: #E5E7EB;
+      color: #4B5563;
+      cursor: default;
+    }
+
+    .plan-btn img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    /* تنظیمات حساب */
+    .menu-list {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .menu-row {
+      width: 100%;
+      border: none;
+      background: #FFFFFF;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #F3F4F6;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .menu-row:last-child {
+      border-bottom: none;
+    }
+
+    .menu-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .menu-left img {
+      width: 21px;
+      height: 21px;
+      object-fit: contain;
+    }
+
+    .menu-chevron {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      transform: scaleX(-1);
+    }
+
+    /* خروج از حساب */
+    .logout-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 999px;
+      border: 1px solid #FECACA;
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .logout-btn img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+
+    /* مودال‌ها */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.52);
+      z-index: 300;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: right;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      height: 42px;
+      padding: 0 16px;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 500;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 360px) {
+      .plans-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block main_attrs %} id="profileRoot"{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block body_after_shell %}
+<!-- مودال ویرایش اطلاعات حساب و فروشگاه -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 style="font-size:16px;font-weight:900;margin-bottom:12px;">ویرایش اطلاعات حساب و فروشگاه</h2>
+      <div class="form-group">
+        <label for="inpName">نام و نام خانوادگی</label>
+        <input type="text" id="inpName">
+      </div>
+      <div class="form-group">
+        <label for="inpPhone">شماره تماس</label>
+        <input type="tel" id="inpPhone">
+      </div>
+      <div class="form-group">
+        <label for="inpStore">نام فروشگاه</label>
+        <input type="text" id="inpStore">
+      </div>
+      <div class="form-group">
+        <label for="inpChannel">شناسه یا لینک کانال ایتا</label>
+        <input type="text" id="inpChannel">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closeEditModal">انصراف</button>
+        <button type="button" class="btn-primary" id="saveEditModal">ذخیره تغییرات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ارتقای پلن / تأیید خروج -->
+  <div class="modal-backdrop" id="actionModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 id="actionTitle" style="font-size:16px;font-weight:900;margin-bottom:8px;"></h2>
+      <p id="actionDesc" style="font-size:13px;color:#4B5563;line-height:1.7;"></p>
+      <div class="modal-actions" id="actionButtons"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+      const USER_KEY = 'eitaa_user';
+      const SUB_KEY = 'eitaa_subscription';
+      const CREDITS_KEY = 'eitaa_ai_credits';
+      const ORDERS_KEY = 'eitaa_orders';
+
+      const PLANS = [
+        {
+          id: 'free',
+          name: 'رایگان',
+          css: 'plan-free',
+          paid: false,
+          orderLimit: 30,
+          aiCredits: 10,
+          icon: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/13_gift_free.png',
+          features: ['یک فروشگاه', 'یک کاربر', '۳۰ سفارش ماهانه', '۱۰ اعتبار هوش مصنوعی']
+        },
+        {
+          id: 'basic',
+          name: 'پایه',
+          css: 'plan-basic',
+          paid: true,
+          orderLimit: 200,
+          aiCredits: 100,
+          icon: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/17_shield_check_basic.png',
+          features: ['یک فروشگاه', 'یک کاربر', '۲۰۰ سفارش ماهانه', '۱۰۰ اعتبار هوش مصنوعی']
+        },
+        {
+          id: 'pro',
+          name: 'حرفه‌ای',
+          css: 'plan-pro',
+          paid: true,
+          featured: true,
+          orderLimit: 1000,
+          aiCredits: 500,
+          icon: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/11_crown_pro.png',
+          features: ['یک فروشگاه', 'حداکثر ۳ کاربر', '۱۰۰۰ سفارش ماهانه', '۵۰۰ اعتبار هوش مصنوعی']
+        },
+        {
+          id: 'max',
+          name: 'مکس',
+          css: 'plan-max',
+          paid: true,
+          orderLimit: 5000,
+          aiCredits: 1500,
+          icon: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/16_diamond_max.png',
+          features: ['حداکثر ۳ فروشگاه', 'حداکثر ۱۰ کاربر', '۵۰۰۰ سفارش ماهانه', '۱۵۰۰ اعتبار هوش مصنوعی']
+        }
+      ];
+
+      const DEFAULT_USER = {
+        name: 'کاربر عزیز',
+        phone: '09121234567',
+        storeName: 'فروشگاه نمونه',
+        eitaaChannel: '@sample_store',
+        isLoggedIn: true
+      };
+
+      const DEFAULT_SUB = {
+        planId: 'free',
+        planName: 'رایگان',
+        orderLimit: 30
+      };
+
+      const toastEl = document.getElementById('toast');
+      const editModalEl = document.getElementById('editModal');
+      const actionModalEl = document.getElementById('actionModal');
+
+      function toFaDigits(v) {
+        return String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function loadUser() {
+        try {
+          const raw = localStorage.getItem(USER_KEY);
+          if (!raw) {
+            localStorage.setItem(USER_KEY, JSON.stringify(DEFAULT_USER));
+            return { ...DEFAULT_USER };
+          }
+          return { ...DEFAULT_USER, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...DEFAULT_USER };
+        }
+      }
+
+      function loadSubscription() {
+        try {
+          const raw = localStorage.getItem(SUB_KEY);
+          if (!raw) {
+            localStorage.setItem(SUB_KEY, JSON.stringify(DEFAULT_SUB));
+            return { ...DEFAULT_SUB };
+          }
+          return { ...DEFAULT_SUB, ...JSON.parse(raw) };
+        } catch (e) {
+          return { ...DEFAULT_SUB };
+        }
+      }
+
+      function loadCredits() {
+        const raw = localStorage.getItem(CREDITS_KEY);
+        if (raw === null) {
+          localStorage.setItem(CREDITS_KEY, '10');
+          return 10;
+        }
+        return Math.max(0, Number(raw) || 0);
+      }
+
+      function loadOrdersCount() {
+        try {
+          const raw = localStorage.getItem(ORDERS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list.length : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function openActionModal(title, desc, buttons) {
+        document.getElementById('actionTitle').textContent = title;
+        document.getElementById('actionDesc').textContent = desc;
+        const container = document.getElementById('actionButtons');
+        container.innerHTML = '';
+
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.primary ? 'btn-primary' : 'btn-cancel';
+          if (b.danger) {
+            btn.style.background = '#DC2626';
+            btn.style.color = '#FFFFFF';
+            btn.style.border = 'none';
+          }
+          btn.textContent = b.label;
+          btn.addEventListener('click', () => {
+            actionModalEl.classList.remove('open');
+            if (b.onClick) b.onClick();
+          });
+          container.appendChild(btn);
+        });
+
+        actionModalEl.classList.add('open');
+      }
+
+      function openEditModal() {
+        const user = loadUser();
+        document.getElementById('inpName').value = user.name || '';
+        document.getElementById('inpPhone').value = user.phone || '';
+        document.getElementById('inpStore').value = user.storeName || '';
+        document.getElementById('inpChannel').value = user.eitaaChannel || '';
+        editModalEl.classList.add('open');
+      }
+
+      function render() {
+        const user = loadUser();
+        const sub = loadSubscription();
+        const credits = loadCredits();
+        const usedOrders = loadOrdersCount();
+        const currentPlan = PLANS.find(p => p.id === sub.planId) || PLANS[0];
+
+        const plansHtml = PLANS.map(plan => {
+          const isCurrent = plan.id === currentPlan.id;
+          const badgeHtml = plan.featured
+            ? `<div class="ribbon-badge ribbon-featured"><img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/10_badge_star_special.png" alt=""><span>پیشنهاد ویژه</span></div>`
+            : (isCurrent
+              ? `<div class="ribbon-badge ribbon-current"><img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/12_badge_check_current.png" alt=""><span>پلن فعلی شما</span></div>`
+              : '');
+
+          const featuresHtml = plan.features.map(f => `
+            <li>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/14_check_orange.png" alt="">
+              <span>${f}</span>
+            </li>
+          `).join('');
+
+          const btnHtml = isCurrent
+            ? `<button type="button" class="plan-btn current" disabled>پلن فعلی شما</button>`
+            : (plan.paid
+              ? `<button type="button" class="plan-btn upgrade" data-upgrade-id="${plan.id}"><img src="https://s9.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/apgrade_arrow.png" alt=""><span>ارتقای پلن</span></button>`
+              : `<button type="button" class="plan-btn current" disabled>پلن رایگان</button>`);
+
+          return `
+            <article class="plan-card ${plan.css}">
+              <div class="plan-banner">
+                ${badgeHtml}
+                <img src="${plan.icon}" alt="${plan.name}" class="plan-icon">
+                <div class="plan-name">${plan.name}</div>
+                <div class="plan-price-tag">${plan.paid ? 'به‌زودی' : 'رایگان'}</div>
+              </div>
+              <ul class="plan-features">${featuresHtml}</ul>
+              <div class="plan-action-wrap">${btnHtml}</div>
+            </article>
+          `;
+        }).join('');
+
+        document.getElementById('profileRoot').innerHTML = `
+          <section class="card-box user-card">
+            <div class="avatar-wrap">
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/profile_avatar_128.png" alt="آواتار" class="avatar-main">
+              <button type="button" class="avatar-edit-btn" id="avatarEditBtn" aria-label="ویرایش پروفایل">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/edit_pencil_128.png" alt="">
+              </button>
+            </div>
+            <div class="user-info">
+              <div class="user-name">${user.name}</div>
+              <div class="user-phone">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/05_phone_icon.png" alt="">
+                <span>${toFaDigits(user.phone)}</span>
+              </div>
+            </div>
+            <span class="auth-badge ${user.isLoggedIn ? 'auth-active' : 'auth-logged-out'}">
+              ${user.isLoggedIn ? 'فعال' : 'خارج‌شده'}
+            </span>
+          </section>
+
+          <section class="card-box store-card">
+            <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/06_store_illustration.png" alt="" class="store-illustration">
+            <div class="store-details">
+              <div class="store-header-line">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/07_store_small_icon.png" alt="">
+                <span>اطلاعات فروشگاه</span>
+              </div>
+              <div class="store-name">${user.storeName}</div>
+              <div class="store-link-line">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/08_link_icon.png" alt="">
+                <span>${user.eitaaChannel}</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:14px;font-weight:900;">اشتراک فعلی: ${currentPlan.name}</span>
+              <span style="font-size:11.5px;color:#FF6B00;font-weight:800;">قیمت: به‌زودی</span>
+            </div>
+            <div class="usage-grid">
+              <div class="usage-box">
+                <span class="usage-val">${toFaDigits(currentPlan.orderLimit)}</span>
+                <span class="usage-lbl">سقف سفارش ماهانه</span>
+              </div>
+              <div class="usage-box">
+                <span class="usage-val">${toFaDigits(usedOrders)}</span>
+                <span class="usage-lbl">مصرف سفارش‌ها</span>
+              </div>
+              <div class="usage-box">
+                <span class="usage-val">${toFaDigits(credits)}</span>
+                <span class="usage-lbl">اعتبار هوش مصنوعی</span>
+              </div>
+            </div>
+          </section>
+
+          <div class="section-heading">
+            <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/09_star_plans.png" alt="">
+            <h2>پلن اشتراک شما</h2>
+          </div>
+
+          <section class="plans-grid">${plansHtml}</section>
+
+          <section class="card-box menu-list">
+            <button type="button" class="menu-row" data-menu="edit">
+              <span class="menu-left">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/18_menu_edit_account.png" alt="">
+                <span>ویرایش اطلاعات حساب</span>
+              </span>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/22_menu_chevron_right.png" alt="" class="menu-chevron">
+            </button>
+
+            <button type="button" class="menu-row" data-menu="store">
+              <span class="menu-left">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/19_menu_store_mgmt.png" alt="">
+                <span>مدیریت فروشگاه</span>
+              </span>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/22_menu_chevron_right.png" alt="" class="menu-chevron">
+            </button>
+
+            <button type="button" class="menu-row" data-menu="notif">
+              <span class="menu-left">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/20_menu_notifications.png" alt="">
+                <span>تنظیمات اعلان‌ها</span>
+              </span>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/22_menu_chevron_right.png" alt="" class="menu-chevron">
+            </button>
+
+            <button type="button" class="menu-row" data-menu="support">
+              <span class="menu-left">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/21_menu_help_support.png" alt="">
+                <span>راهنما و پشتیبانی</span>
+              </span>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/22_menu_chevron_right.png" alt="" class="menu-chevron">
+            </button>
+          </section>
+
+          <button type="button" class="logout-btn" id="logoutBtn">
+            <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/پروفایل/23_logout_icon.png" alt="">
+            <span>خروج از حساب</span>
+          </button>
+        `;
+
+        document.getElementById('avatarEditBtn').addEventListener('click', openEditModal);
+
+        document.querySelectorAll('[data-upgrade-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = PLANS.find(p => p.id === btn.dataset.upgradeId);
+            if (!target) return;
+            openActionModal(
+              `ارتقای پلن به «${target.name}»`,
+              `پلن انتخاب‌شده: ${target.name} (قیمت: به‌زودی). پرداخت به‌زودی فعال می‌شود و در حال حاضر هیچ تراکنشی ثبت نمی‌شود.`,
+              [
+                { label: 'بستن', primary: true }
+              ]
+            );
+          });
+        });
+
+        document.querySelectorAll('[data-menu]').forEach(row => {
+          row.addEventListener('click', () => {
+            const type = row.dataset.menu;
+            if (type === 'edit' || type === 'store') {
+              openEditModal();
+            } else if (type === 'notif') {
+              openActionModal('تنظیمات اعلان‌ها', 'مدیریت اعلان‌های سفارش و همکاری در نسخه‌های بعدی فعال خواهد شد.', [{ label: 'متوجه شدم', primary: true }]);
+            } else {
+              openActionModal('راهنما و پشتیبانی', 'برای دریافت راهنمای استفاده از برنامک، با تیم پشتیبانی کانال ایتا در ارتباط باشید.', [{ label: 'بستن', primary: true }]);
+            }
+          });
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+          openActionModal(
+            'خروج از حساب',
+            'آیا مطمئن هستید که می‌خواهید از حساب خارج شوید؟ سفارش‌ها و محتواهای ذخیره‌شده شما حفظ می‌شوند.',
+            [
+              { label: 'انصراف', primary: false },
+              {
+                label: 'تأیید خروج',
+                danger: true,
+                onClick: () => {
+                  const u = loadUser();
+                  u.isLoggedIn = false;
+                  localStorage.setItem(USER_KEY, JSON.stringify(u));
+                  render();
+                  showToast('وضعیت ورود پاک شد؛ داده‌های شما حفظ شدند.');
+                }
+              }
+            ]
+          );
+        });
+      }
+
+      document.getElementById('closeEditModal').addEventListener('click', () => editModalEl.classList.remove('open'));
+      document.getElementById('saveEditModal').addEventListener('click', () => {
+        const u = loadUser();
+        u.name = document.getElementById('inpName').value.trim() || 'کاربر عزیز';
+        u.phone = document.getElementById('inpPhone').value.trim() || '09121234567';
+        u.storeName = document.getElementById('inpStore').value.trim() || 'فروشگاه نمونه';
+        u.eitaaChannel = document.getElementById('inpChannel').value.trim() || '@sample_store';
+        u.isLoggedIn = true;
+        localStorage.setItem(USER_KEY, JSON.stringify(u));
+        editModalEl.classList.remove('open');
+        render();
+        showToast('اطلاعات حساب و فروشگاه ذخیره شد.');
+      });
+
+      document.getElementById('backBtn').addEventListener('click', () => {
+        if (window.history.length > 1 && document.referrer) {
+          window.history.back();
+        } else {
+          window.location.href = '{% url 'core:home' %}';
+        }
+      });
+
+      render();
+    })();
+</script>
+{% endblock %}

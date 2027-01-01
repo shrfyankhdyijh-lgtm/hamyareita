@@ -1,0 +1,60 @@
+{% comment %}
+کامپوننت مشترک ناوبری پایین (Shared Bottom Nav).
+
+* یک منبع واحد برای همه صفحات، از جمله صفحه پروفایل.
+* ترتیب چیدمان از راست به چپ: مدیریت فروش ← تحلیل و رشد ← خانه (تب مرکزی) ← تولید محتوا ← شبکه همکاری
+  (چون جهت سند rtl است، نخستین آیتم در DOM در سمت راست قرار می‌گیرد).
+* تب فعال از سمت سرور تعیین می‌شود؛ متغیر active_nav از ویو می‌آید.
+* صفحه پروفایل نوار را می‌بیند ولی هیچ تب فعالی ندارد (active_nav خالی).
+* آیکون‌ها فقط از دارایی‌های موجود پروژه (همان URL‌های uupload.ir) انتخاب شده‌اند؛
+  هیچ آیکونی دانلود نشده است. آیکون تب خانه همان لوگوی برند پروژه است، چون در
+  فایل‌های فعلی آیکون مستقل «خانه» وجود ندارد.
+
+کلاس hide-divider روی آیتم سمت راستِ تب فعال قرار می‌گیرد تا خط جداکننده
+بین تب فعال و همسایه‌اش حذف شود (هم‌رفتار با نسخه اصلی index.html).
+{% endcomment %}
+{% with asset_base="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/" %}
+<div class="bottom-nav-wrapper">
+  <nav class="bottom-nav" aria-label="ناوبری اصلی">
+    <a href="{% url 'sales:index' %}"
+       class="nav-item{% if active_nav == 'sales' %} active{% endif %}{% if active_nav == 'analytics' %} hide-divider{% endif %}"
+       data-nav="sales"
+       aria-label="مدیریت فروش"{% if active_nav == 'sales' %} aria-current="page"{% endif %}>
+      <img src="{{ asset_base }}03_sales_cart_icon.png" alt="" aria-hidden="true">
+      <span class="nav-label">مدیریت فروش</span>
+    </a>
+
+    <a href="{% url 'analytics:index' %}"
+       class="nav-item{% if active_nav == 'analytics' %} active{% endif %}{% if active_nav == 'home' %} hide-divider{% endif %}"
+       data-nav="analytics"
+       aria-label="تحلیل و رشد"{% if active_nav == 'analytics' %} aria-current="page"{% endif %}>
+      <img src="{{ asset_base }}04_analytics_chart_icon.png" alt="" aria-hidden="true">
+      <span class="nav-label">تحلیل و رشد</span>
+    </a>
+
+    <a href="{% url 'core:home' %}"
+       class="nav-item{% if active_nav == 'home' %} active{% endif %}{% if active_nav == 'content' %} hide-divider{% endif %}"
+       data-nav="home"
+       aria-label="خانه"{% if active_nav == 'home' %} aria-current="page"{% endif %}>
+      <img src="{{ asset_base }}brand_logo.jpeg" alt="" aria-hidden="true">
+      <span class="nav-label">خانه</span>
+    </a>
+
+    <a href="{% url 'content_tools:index' %}"
+       class="nav-item{% if active_nav == 'content' %} active{% endif %}{% if active_nav == 'collaboration' %} hide-divider{% endif %}"
+       data-nav="content"
+       aria-label="تولید محتوا"{% if active_nav == 'content' %} aria-current="page"{% endif %}>
+      <img src="{{ asset_base }}06_content_pencil_icon.png" alt="" aria-hidden="true">
+      <span class="nav-label">تولید محتوا</span>
+    </a>
+
+    <a href="{% url 'collaboration:index' %}"
+       class="nav-item{% if active_nav == 'collaboration' %} active{% endif %}"
+       data-nav="collaboration"
+       aria-label="شبکه همکاری"{% if active_nav == 'collaboration' %} aria-current="page"{% endif %}>
+      <img src="{{ asset_base }}05_network_share_icon.png" alt="" aria-hidden="true">
+      <span class="nav-label">شبکه همکاری</span>
+    </a>
+  </nav>
+</div>
+{% endwith %}

@@ -1,0 +1,135 @@
+/* ==============================================================
+   نوار ناوبری پایین مشترک — استایل کامپوننت مستقل
+   ------------------------------------------------------------------
+   این فایل فقط به کامپوننت ناوبری مربوط است و از صفحات جدا شده.
+   توکن‌های زیر عیناً از index.html اصلی گرفته شده‌اند تا ظاهر
+   تغییری نکند، اما به‌صورت مشترک در :root تعریف می‌شوند.
+   ============================================================== */
+:root {
+  --nav-height: 76px;
+  --radius-nav: 32px;
+  --shadow-nav: 0 10px 30px rgba(17, 24, 39, 0.09);
+  --shadow-active: 0 6px 16px rgba(255, 107, 0, 0.28);
+  --max-app-width: 460px;
+  --primary: #FF6B00;
+}
+
+.bottom-nav-wrapper {
+  position: fixed;
+  /* احترام به ناحیه امن پایین صفحه در موبایل‌های دارای نوار سیستمی */
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 20px);
+  max-width: calc(var(--max-app-width) - 20px);
+  z-index: 200;
+}
+
+.bottom-nav {
+  height: var(--nav-height);
+  background-color: #FFFFFF;
+  border-radius: var(--radius-nav);
+  box-shadow: var(--shadow-nav);
+  border: 1px solid #F1F2F4;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 6px;
+  direction: rtl;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  min-width: 0;
+  /* ناحیه لمس حداقل ۴۴ پیکسل برای همه آیتم‌ها */
+  min-height: 44px;
+  border-radius: 24px;
+  color: #374151;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* خط جداکننده بین گزینه‌های غیرفعال */
+.nav-item:not(:last-child):not(.active)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  height: 56%;
+  width: 1px;
+  background-color: #E5E7EB;
+}
+
+.nav-item.hide-divider::after {
+  display: none !important;
+}
+
+.nav-item img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.nav-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* حالت فعال */
+.nav-item.active {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  border-radius: 26px;
+  box-shadow: var(--shadow-active);
+  transform: translateY(-2px);
+}
+
+.nav-item.active img {
+  width: 26px;
+  height: 26px;
+}
+
+/* دسترسی با کیبورد */
+.nav-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ==============================================================
+   رزرو فضای پایین صفحه
+   نوار پایین شناور (fixed) است؛ همه صفحات باید فضای آن را رزرو کنند.
+   این قاعده عمومی است تا sales و profile که قبلاً این فضا را نداشتند
+   هم هم‌تراز شوند.
+   ============================================================== */
+.main-content {
+  padding-bottom: calc(var(--nav-height) + 32px) !important;
+}
+
+/* در عرض‌های کوچک، برچسب‌ها به دو خط می‌روند تا اسکرول افقی ایجاد نشود */
+@media (max-width: 400px) {
+  .nav-label {
+    font-size: 9.5px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 340px) {
+  .nav-label {
+    font-size: 9px;
+  }
+
+  .bottom-nav {
+    padding: 4px;
+  }
+}

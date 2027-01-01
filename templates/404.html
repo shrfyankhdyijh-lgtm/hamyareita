@@ -1,0 +1,74 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صفحه پیدا نشد | همیار کانال</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/nav.css' %}">
+  <style>
+    body {
+      margin: 0;
+      background: #F5F7FA;
+      color: #1F2937;
+      font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .error-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 24px;
+      padding: 32px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.055);
+    }
+
+    .error-code {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FF6B00;
+      margin: 0 0 8px;
+    }
+
+    .error-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+
+    .error-desc {
+      font-size: 13.5px;
+      color: #4B5563;
+      line-height: 1.9;
+      margin: 0 0 18px;
+    }
+
+    .error-link {
+      display: inline-block;
+      background: #FF6B00;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 22px;
+      border-radius: 22px;
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <div class="error-card">
+    <p class="error-code">۴۰۴</p>
+    <p class="error-title">صفحه مورد نظر پیدا نشد</p>
+    <p class="error-desc">نشانی وارد شده وجود ندارد یا جابه‌جا شده است.</p>
+    <a href="/" class="error-link">بازگشت به خانه</a>
+  </div>
+</body>
+</html>

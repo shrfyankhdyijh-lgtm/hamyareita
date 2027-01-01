@@ -1,0 +1,985 @@
+{% extends "base.html" %}
+
+{% block title %}تحلیل و رشد | همیار کانال{% endblock %}
+
+{% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-border: #F5A623;
+      --primary-tint: rgba(255, 107, 0, 0.1);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --bg-hero-start: #FFF2E0;
+      --bg-card: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #F0F1F3;
+      --shadow-card: 0 4px 18px rgba(17, 24, 39, 0.05);
+      --header-height: 68px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    a, button, select {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* هدر: عنوان و لوگو در راست، پروفایل در چپ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: right;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 18.5px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .header-profile {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: transparent;
+      transition: transform 0.2s ease;
+      overflow: hidden;
+    }
+
+    .header-profile:active {
+      transform: scale(0.94);
+    }
+
+    .header-profile img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 12px 12px 20px;
+      background: linear-gradient(180deg, var(--bg-hero-start) 0%, #FFFFFF 16%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* کارت‌های شاخص آمار (بزرگ‌تر و چشم‌گیرتر) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid #ECEEF1;
+      border-radius: 16px;
+      padding: 10px 4px 9px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .kpi-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-icon-circle img {
+      width: 27px;
+      height: 27px;
+      object-fit: contain;
+    }
+
+    .kpi-value {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid #F1F2F4;
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .title-with-icon img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .view-all-link {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      background: #FFF3E3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .range-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #FFF3E3;
+      border-radius: 999px;
+      padding: 4px 10px 4px 26px;
+    }
+
+    .range-select {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .range-arrow {
+      position: absolute;
+      left: 8px;
+      width: 10px;
+      height: 10px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .line-chart-svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+    }
+
+    .bestseller-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bestseller-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 2px;
+      border-bottom: 1px solid #F3F4F6;
+    }
+
+    .bestseller-row:last-child {
+      border-bottom: none;
+    }
+
+    .product-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #FFF4E6;
+      border: 1px solid #FFEDD5;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      text-align: right;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sales-pill {
+      background: #FFF1DE;
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-content {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-svg {
+      width: 130px;
+      height: 130px;
+      transform: rotate(-90deg);
+    }
+
+    .donut-center {
+      position: absolute;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .donut-total {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .donut-caption {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .legend-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-metrics {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-main);
+      white-space: nowrap;
+      direction: ltr;
+    }
+
+    .legend-count {
+      color: var(--text-muted);
+      font-size: 10.5px;
+    }
+
+    /* باکس خالی جمع‌وجور، جذاب و خوانا */
+    .empty-state-box {
+      padding: 10px 4px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .empty-illustration {
+      width: 58px;
+      height: 52px;
+      object-fit: contain;
+      margin-bottom: 2px;
+    }
+
+    .empty-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    /* متن راهنما در یک خط و با فونت درشت‌تر */
+    .empty-desc-inline {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.4;
+      white-space: nowrap;
+      text-align: center;
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-add-product {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(255, 107, 0, 0.25);
+    }
+
+    .btn-add-product img {
+      width: 15px;
+      height: 15px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    .test-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .test-btn {
+      flex: 1;
+      border: 1px dashed #FDBA74;
+      background: #FFF9F2;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .test-btn.danger {
+      border-color: #FECACA;
+      background: #FEF2F2;
+      color: #B91C1C;
+    }
+
+    @media (max-width: 360px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .status-content {
+        flex-direction: column;
+      }
+      .legend-list {
+        width: 100%;
+      }
+      .empty-desc-inline {
+        white-space: normal;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block main_attrs %} id="analyticsRoot"{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+      const PRODUCTS_KEY = 'eitaa_products';
+      const ORDERS_KEY = 'eitaa_orders';
+      let currentRange = '7d';
+
+      const TEST_PRODUCTS = [
+        {
+          id: 'P-1',
+          name: 'عروسک لباس مجلسی',
+          price: 450000,
+          image: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/09_bestsellers_crown_icon.png'
+        },
+        {
+          id: 'P-2',
+          name: 'عروسک فانتزی چشم‌درشت',
+          price: 320000,
+          image: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/06_stat_cart_orange.png'
+        },
+        {
+          id: 'P-3',
+          name: 'عروسک فانتزی دخترانه',
+          price: 280000,
+          image: 'https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/05_stat_coins_orange.png'
+        }
+      ];
+
+      function buildTestOrders() {
+        const now = Date.now();
+        const dayMs = 86400000;
+        const isoDaysAgo = (d) => new Date(now - d * dayMs).toISOString();
+
+        return [
+          { id: 'O-1', productId: 'P-1', productName: 'عروسک لباس مجلسی', quantity: 4, unitPrice: 450000, totalPrice: 1800000, status: 'تکمیل‌شده', orderDate: isoDaysAgo(6), completedAt: isoDaysAgo(6) },
+          { id: 'O-2', productId: 'P-2', productName: 'عروسک فانتزی چشم‌درشت', quantity: 3, unitPrice: 320000, totalPrice: 960000, status: 'تکمیل‌شده', orderDate: isoDaysAgo(5), completedAt: isoDaysAgo(5) },
+          { id: 'O-3', productId: 'P-3', productName: 'عروسک فانتزی دخترانه', quantity: 2, unitPrice: 280000, totalPrice: 560000, status: 'تکمیل‌شده', orderDate: isoDaysAgo(3), completedAt: isoDaysAgo(3) },
+          { id: 'O-4', productId: 'P-1', productName: 'عروسک لباس مجلسی', quantity: 2, unitPrice: 450000, totalPrice: 900000, status: 'تکمیل‌شده', orderDate: isoDaysAgo(1), completedAt: isoDaysAgo(1) },
+          { id: 'O-5', productName: 'پک هدیه بدون شناسه', quantity: 1, unitPrice: 500000, totalPrice: 500000, status: 'تکمیل‌شده', orderDate: isoDaysAgo(20), completedAt: isoDaysAgo(20) },
+          { id: 'O-6', productId: 'P-2', productName: 'عروسک فانتزی چشم‌درشت', quantity: 1, unitPrice: 320000, totalPrice: 320000, status: 'جدید', orderDate: isoDaysAgo(2) },
+          { id: 'O-7', productId: 'P-3', productName: 'عروسک فانتزی دخترانه', quantity: 1, unitPrice: 280000, totalPrice: 280000, status: 'در حال پیگیری', orderDate: isoDaysAgo(1) },
+          { id: 'O-8', productId: 'P-1', productName: 'عروسک لباس مجلسی', quantity: 1, unitPrice: 450000, totalPrice: 450000, status: 'لغوشده', orderDate: isoDaysAgo(4) }
+        ];
+      }
+
+      function toFaDigits(v) {
+        return String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function formatNum(v) {
+        return toFaDigits(Number(v || 0).toLocaleString('en-US'));
+      }
+
+      function readArray(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function parseDateToDayIndex(dateStr) {
+        if (!dateStr) return null;
+        const iso = Date.parse(dateStr);
+        if (!Number.isNaN(iso)) {
+          return Math.floor(iso / 86400000);
+        }
+        const norm = String(dateStr).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        const parts = norm.split(/[\/\-]/).map(Number);
+        if (parts.length === 3 && parts.every(n => !Number.isNaN(n))) {
+          return parts[0] * 365 + parts[1] * 30 + parts[2];
+        }
+        return null;
+      }
+
+      function getOrderEffectiveDate(order) {
+        return order.completedAt || order.completedDate || order.orderDate || order.createdAt || '';
+      }
+
+      function isCompleted(status) {
+        return status === 'تکمیل‌شده' || status === 'تکمیل شده';
+      }
+
+      function isPending(status) {
+        return status === 'جدید' || status === 'در حال پیگیری' || status === 'در انتظار پرداخت';
+      }
+
+      function isCancelled(status) {
+        return status === 'لغوشده' || status === 'لغو شده';
+      }
+
+      function renderTrendCard(completedOrders) {
+        const daysCount = currentRange === '30d' ? 30 : 7;
+        const dayTotals = new Map();
+
+        const datedOrders = completedOrders
+          .map(o => ({ o, idx: parseDateToDayIndex(getOrderEffectiveDate(o)) }))
+          .filter(x => x.idx !== null);
+
+        if (datedOrders.length) {
+          const maxDay = Math.max(...datedOrders.map(x => x.idx));
+          const minDay = maxDay - (daysCount - 1);
+          datedOrders.forEach(({ o, idx }) => {
+            if (idx >= minDay && idx <= maxDay) {
+              dayTotals.set(idx, (dayTotals.get(idx) || 0) + Number(o.totalPrice ?? (Number(o.quantity || 1) * Number(o.unitPrice || 0))));
+            }
+          });
+        }
+
+        const entries = Array.from(dayTotals.entries()).sort((a, b) => a[0] - b[0]);
+
+        const headerHtml = `
+          <div class="card-header-row">
+            <div class="range-select-wrap">
+              <select id="rangeSelect" class="range-select" aria-label="انتخاب بازه زمانی">
+                <option value="7d" ${currentRange === '7d' ? 'selected' : ''}>۷ روز گذشته</option>
+                <option value="30d" ${currentRange === '30d' ? 'selected' : ''}>۳۰ روز گذشته</option>
+              </select>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/08_dropdown_arrow_orange.png" alt="" class="range-arrow">
+            </div>
+
+            <div class="title-with-icon">
+              <h2 class="section-title">روند فروش</h2>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/07_trend_chart_icon.png" alt="">
+            </div>
+          </div>
+        `;
+
+        if (!entries.length) {
+          return `
+            <section class="card-box">
+              ${headerHtml}
+              <div class="empty-state-box">
+                <div class="empty-desc-inline">در بازه انتخاب‌شده سفارش تکمیل‌شده‌ای ثبت نشده است.</div>
+              </div>
+            </section>
+          `;
+        }
+
+        const maxVal = Math.max(...entries.map(e => e[1]), 1);
+        const w = 420;
+        const h = 170;
+        const left = 56;
+        const right = 18;
+        const top = 24;
+        const bottom = 28;
+        const plotW = w - left - right;
+        const plotH = h - top - bottom;
+
+        const pts = entries.map(([dayIdx, val], i) => {
+          const x = entries.length === 1 ? left + plotW / 2 : left + (i / (entries.length - 1)) * plotW;
+          const y = top + plotH - (val / maxVal) * plotH;
+          return { x, y, val, label: `روز ${toFaDigits(i + 1)}`, dayIdx };
+        });
+
+        const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(top + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(top + plotH).toFixed(1)} Z`;
+
+        const gridLines = [0, 0.5, 1].map(r => {
+          const y = top + plotH - r * plotH;
+          const tickVal = Math.round(maxVal * r);
+          return `
+            <line x1="${left}" y1="${y.toFixed(1)}" x2="${w - right}" y2="${y.toFixed(1)}" stroke="#F1F2F4" stroke-width="1" />
+            <text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#4B5563">${formatNum(tickVal)}</text>
+          `;
+        }).join('');
+
+        const nodes = pts.map(p => `
+          <text x="${p.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#374151">${p.label}</text>
+          <text x="${p.x.toFixed(1)}" y="${Math.max(14, p.y - 11).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1F2937">${formatNum(p.val)}</text>
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#FF6B00" stroke="#FFFFFF" stroke-width="2" />
+        `).join('');
+
+        return `
+          <section class="card-box">
+            ${headerHtml}
+            <svg class="line-chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="نمودار روند فروش">
+              <defs>
+                <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.24" />
+                  <stop offset="100%" stop-color="#FF6B00" stop-opacity="0.02" />
+                </linearGradient>
+              </defs>
+              ${gridLines}
+              <path d="${areaPath}" fill="url(#trendFill)" />
+              <path d="${linePath}" fill="none" stroke="#FF6B00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              ${nodes}
+            </svg>
+          </section>
+        `;
+      }
+
+      function renderBestsellersCard(products, completedOrders) {
+        const headerHtml = `
+          <div class="card-header-row">
+            <div class="title-with-icon">
+              <h2 class="section-title">محصولات پرفروش</h2>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/09_bestsellers_crown_icon.png" alt="">
+            </div>
+            <a href="{% url 'sales:index' %}" class="view-all-link">مشاهده همه</a>
+          </div>
+        `;
+
+        if (!products.length) {
+          return `
+            <section class="card-box">
+              ${headerHtml}
+              <div class="empty-state-box">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/10_empty_bag_illustration.png" alt="" class="empty-illustration">
+                <div class="empty-title">هنوز محصولی ثبت نکرده‌اید</div>
+                <div class="empty-desc-inline">با افزودن محصولات و ثبت سفارش‌ها عملکرد فروش آنها را مشاهده کنید</div>
+                <a href="{% url 'sales:index' %}?view=products" class="btn-add-product">
+                  <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/11_add_product_button_empty.png" alt="">
+                  <span>افزودن محصول</span>
+                </a>
+              </div>
+            </section>
+          `;
+        }
+
+        const productById = new Map();
+        const productByName = new Map();
+        products.forEach(p => {
+          if (p.id !== undefined && p.id !== null) productById.set(String(p.id), p);
+          if (p.name) productByName.set(String(p.name).trim(), p);
+        });
+
+        const salesMap = new Map();
+        completedOrders.forEach(o => {
+          const matched = (o.productId && productById.get(String(o.productId))) ||
+                          (o.productName && productByName.get(String(o.productName).trim()));
+          const key = matched ? (matched.name || String(matched.id)) : String(o.productName || '').trim();
+          if (!key) return;
+
+          const current = salesMap.get(key) || {
+            name: matched ? matched.name : key,
+            image: matched ? (matched.image || matched.avatar || '') : (o.productImage || ''),
+            qty: 0
+          };
+          current.qty += Number(o.quantity || 1);
+          salesMap.set(key, current);
+        });
+
+        const soldProducts = Array.from(salesMap.values())
+          .filter(item => item.qty > 0)
+          .sort((a, b) => b.qty - a.qty);
+
+        if (!soldProducts.length) {
+          return `
+            <section class="card-box">
+              ${headerHtml}
+              <div class="empty-state-box">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/10_empty_bag_illustration.png" alt="" class="empty-illustration">
+                <div class="empty-title">هنوز فروشی برای محصولات ثبت نشده است</div>
+              </div>
+            </section>
+          `;
+        }
+
+        const rowsHtml = soldProducts.map(item => `
+          <div class="bestseller-row">
+            ${item.image
+              ? `<img src="${item.image}" alt="${item.name}" class="product-thumb">`
+              : `<div class="product-thumb" style="display:flex;align-items:center;justify-content:center;"><img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/06_stat_cart_orange.png" alt="" style="width:24px;height:24px;object-fit:contain;"></div>`
+            }
+            <div class="product-info">
+              <div class="product-name">${item.name}</div>
+            </div>
+            <span class="sales-pill">${formatNum(item.qty)} فروش</span>
+          </div>
+        `).join('');
+
+        return `
+          <section class="card-box">
+            ${headerHtml}
+            <div class="bestseller-list">${rowsHtml}</div>
+          </section>
+        `;
+      }
+
+      function renderStatusCard(total, completed, pending, cancelled) {
+        const headerHtml = `
+          <div class="card-header-row">
+            <div class="title-with-icon">
+              <h2 class="section-title">وضعیت سفارش‌ها</h2>
+              <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/12_order_status_pie_icon.png" alt="">
+            </div>
+          </div>
+        `;
+
+        if (!total) {
+          return `
+            <section class="card-box">
+              ${headerHtml}
+              <div class="empty-state-box">
+                <div class="empty-desc-inline">هنوز سفارشی برای نمایش وضعیت ثبت نشده است.</div>
+              </div>
+            </section>
+          `;
+        }
+
+        const pctCompleted = Math.round((completed / total) * 100);
+        const pctPending = Math.round((pending / total) * 100);
+        const pctCancelled = Math.max(0, 100 - pctCompleted - pctPending);
+
+        const r = 48;
+        const circ = 2 * Math.PI * r;
+        const lenCompleted = (completed / total) * circ;
+        const lenPending = (pending / total) * circ;
+        const lenCancelled = (cancelled / total) * circ;
+
+        return `
+          <section class="card-box">
+            ${headerHtml}
+            <div class="status-content">
+              <div class="donut-wrap">
+                <svg class="donut-svg" viewBox="0 0 130 130" aria-label="نمودار وضعیت سفارش‌ها">
+                  <circle cx="65" cy="65" r="${r}" fill="none" stroke="#F3F4F6" stroke-width="16" />
+                  <circle cx="65" cy="65" r="${r}" fill="none" stroke="#FF6B00" stroke-width="16"
+                    stroke-dasharray="${lenCompleted.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="0" />
+                  <circle cx="65" cy="65" r="${r}" fill="none" stroke="#38BDF8" stroke-width="16"
+                    stroke-dasharray="${lenPending.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-lenCompleted).toFixed(1)}" />
+                  <circle cx="65" cy="65" r="${r}" fill="none" stroke="#22C55E" stroke-width="16"
+                    stroke-dasharray="${lenCancelled.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-(lenCompleted + lenPending)).toFixed(1)}" />
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-total">${formatNum(total)}</span>
+                  <span class="donut-caption">کل سفارش‌ها</span>
+                </div>
+              </div>
+
+              <div class="legend-list">
+                <div class="legend-row">
+                  <div class="legend-left"><span class="dot" style="background:#FF6B00"></span><span>تکمیل‌شده</span></div>
+                  <div class="legend-metrics"><span>${toFaDigits(pctCompleted)}٪</span><span class="legend-count">(${formatNum(completed)})</span></div>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-left"><span class="dot" style="background:#38BDF8"></span><span>جدید و در حال پیگیری</span></div>
+                  <div class="legend-metrics"><span>${toFaDigits(pctPending)}٪</span><span class="legend-count">(${formatNum(pending)})</span></div>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-left"><span class="dot" style="background:#22C55E"></span><span>لغوشده</span></div>
+                  <div class="legend-metrics"><span>${toFaDigits(pctCancelled)}٪</span><span class="legend-count">(${formatNum(cancelled)})</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function render() {
+        const products = readArray(PRODUCTS_KEY);
+        const orders = readArray(ORDERS_KEY);
+
+        const completedOrders = orders.filter(o => isCompleted(o.status));
+        const pendingOrders = orders.filter(o => isPending(o.status));
+        const cancelledOrders = orders.filter(o => isCancelled(o.status));
+
+        const totalSalesAmount = completedOrders.reduce((sum, o) => {
+          const val = o.totalPrice !== undefined
+            ? Number(o.totalPrice || 0)
+            : Number(o.quantity || 1) * Number(o.unitPrice || 0);
+          return sum + val;
+        }, 0);
+
+        document.getElementById('analyticsRoot').innerHTML = `
+          <section class="kpi-grid" aria-label="شاخص‌های کلیدی">
+            <div class="kpi-card">
+              <div class="kpi-icon-circle">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/06_stat_cart_orange.png" alt="">
+              </div>
+              <span class="kpi-value">${formatNum(orders.length)}</span>
+              <span class="kpi-label">کل سفارش‌ها</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-circle">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/05_stat_coins_orange.png" alt="">
+              </div>
+              <span class="kpi-value">${formatNum(totalSalesAmount)}</span>
+              <span class="kpi-label">مجموع فروش</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-circle">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/04_stat_clock_orange.png" alt="">
+              </div>
+              <span class="kpi-value">${formatNum(pendingOrders.length)}</span>
+              <span class="kpi-label">در انتظار پیگیری</span>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon-circle">
+                <img src="https://s23.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/رشد%20و%20تحلیل/03_stat_check_green_circle.png" alt="">
+              </div>
+              <span class="kpi-value">${formatNum(completedOrders.length)}</span>
+              <span class="kpi-label">تکمیل‌شده</span>
+            </div>
+          </section>
+
+          ${renderTrendCard(completedOrders)}
+          ${renderBestsellersCard(products, completedOrders)}
+          ${renderStatusCard(orders.length, completedOrders.length, pendingOrders.length, cancelledOrders.length)}
+
+          <div class="test-bar">
+            <button type="button" class="test-btn" id="seedTestBtn">پر کردن داده‌های تستی</button>
+            <button type="button" class="test-btn danger" id="clearTestBtn">پاک کردن داده‌ها</button>
+          </div>
+        `;
+
+        const rangeSelect = document.getElementById('rangeSelect');
+        if (rangeSelect) {
+          rangeSelect.addEventListener('change', (e) => {
+            currentRange = e.target.value;
+            render();
+          });
+        }
+
+        document.getElementById('seedTestBtn').addEventListener('click', () => {
+          localStorage.setItem(PRODUCTS_KEY, JSON.stringify(TEST_PRODUCTS));
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(buildTestOrders()));
+          render();
+        });
+
+        document.getElementById('clearTestBtn').addEventListener('click', () => {
+          localStorage.removeItem(PRODUCTS_KEY);
+          localStorage.removeItem(ORDERS_KEY);
+          render();
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === PRODUCTS_KEY || e.key === ORDERS_KEY || e.key === null) {
+          render();
+        }
+      });
+
+      window.addEventListener('focus', render);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') render();
+      });
+
+      render();
+    })();
+</script>
+{% endblock %}

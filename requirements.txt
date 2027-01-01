@@ -1,0 +1,4 @@
+# اسکلت بک‌اند «همیار کانال» — فاز ۲
+Django>=5.2,<5.3
+djangorestframework>=3.15,<4.0
+python-dotenv>=1.0,<2.0
