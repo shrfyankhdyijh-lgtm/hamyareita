@@ -1,9 +1,10 @@
 from django.views.generic import TemplateView
 
 from core import assets
+from core.mixins import CsrfCookieMixin
 
 
-class SalesView(TemplateView):
+class SalesView(CsrfCookieMixin, TemplateView):
     """
     صفحه مدیریت فروش.
     پارامتر query «view=products» پشتیبانی می‌شود (معادل sales.html?view=products

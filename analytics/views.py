@@ -1,9 +1,10 @@
 from django.views.generic import TemplateView
 
 from core import assets
+from core.mixins import CsrfCookieMixin
 
 
-class AnalyticsView(TemplateView):
+class AnalyticsView(CsrfCookieMixin, TemplateView):
     """صفحه تحلیل و رشد؛ در این فاز همان منطق نمایشی فعلی صفحات حفظ می‌شود."""
 
     template_name = "analytics/index.html"

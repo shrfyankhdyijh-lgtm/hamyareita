@@ -98,6 +98,11 @@
   height: 24px;
 }
 
+/* آیکون SVG تب خانه رنگ ثابت نارنجی دارد؛ روی پیل نارنجیِ حالت فعال سفید می‌شود */
+.nav-item.active .nav-icon-home {
+  filter: brightness(0) invert(1);
+}
+
 /* دسترسی با کیبورد */
 .nav-item:focus-visible {
   outline: 2px solid var(--primary);

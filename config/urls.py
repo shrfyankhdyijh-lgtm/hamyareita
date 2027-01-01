@@ -12,6 +12,7 @@ urlpatterns = [
     path("analytics/", include("analytics.urls")),
     path("content/", include("content_tools.urls")),
     path("collaboration/", include("collaboration.urls")),
+    path("notifications/", include("notifications.urls")),
 
     # API نسخه‌دار بخش فروش (فاز ۲ سند: مدل داده و API محصول/سفارش/مشتری/خلاصه).
     # قرارداد: /api/v1/sales/products/، /api/v1/sales/orders/، customers/، summary/

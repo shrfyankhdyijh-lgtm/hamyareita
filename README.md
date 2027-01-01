@@ -6,11 +6,12 @@
 وضعیت فعلی مخزن:
 
 > برچسب فازها: «فاز ۲ سند» = اسکلت بک‌اند، «مدل داده و API فروش» = فاز پیشین،
-> «هویت و مالکیت کانال» = فاز پیشین، «فرصت‌های همکاری» = فاز پیشین، و
-> **فاز ۵ سند (فاز جاری)** = درخواست‌های همکاری.
-> شرح هویت در بخش «ورود برنامک ایتا (فاز ۳ سند)» و `docs/auth.md`، و شرح فرصت‌ها
-> در بخش «فرصت‌های همکاری (فاز ۴ سند)» و «درخواست‌های همکاری (فاز ۵ سند)» و
-> `docs/api_collaboration.md` است.
+> «هویت و مالکیت کانال» = فاز پیشین، «فرصت‌های همکاری» = فاز پیشین،
+> «درخواست‌های همکاری» = فاز پیشین، «اعلان‌های درون‌برنامه‌ای» = فاز پیشین، و
+> **فاز ۷الف (فاز جاری)** = زیرساخت اتصال UI به API.
+> شرح هویت در بخش «ورود برنامک ایتا (فاز ۳ سند)» و `docs/auth.md`، شرح فرصت‌ها
+> و درخواست‌ها در `docs/api_collaboration.md`، شرح اعلان‌ها در
+> `docs/api_notifications.md` و شرح زیرساخت UI در `docs/ui_wiring.md` است.
 
 - **فاز ۲ سند**: اسکلت **Django 5.2 + Django REST Framework**، انتقال شش صفحهٔ استاتیک
   به قالب‌های Django و کامپوننت مشترک ناوبری پایین.
@@ -24,9 +25,18 @@
 - **فاز ۵ سند (فاز جاری)**: مدل و API «درخواست همکاری» برای فرصت‌های منتشرشده
   (`pending`/`accepted`/`rejected`/`cancelled`) با قید «یک درخواست فعال برای هر
   فرصت و فرستنده» و گذرهای cancel/accept/reject سمت سرور.
+- **اعلان‌های درون‌برنامه‌ای** (فاز پیشین): اپ `notifications` با API
+  `/api/v1/notifications/` و ساخت اعلان در همان تراکنش رخداد درخواست همکاری.
+- **فاز ۷الف (فاز جاری)**: زیرساخت اتصال UI به API — `static/js/api.js` (تنها
+  نقطهٔ مجاز برای پیشوند `/api/v1`)، bootstrap هویت از `initData`، کوکی CSRF
+  روی صفحه‌ها، آیکون‌های SVG دست‌ساز، زنگ اعلان در هدر با شمارنده، و صفحهٔ
+  جدید `/notifications/`.
 
-**UI در این فاز تغییر نکرده است**: قالب‌ها، `static/css/*` و `static/js/*` دست‌نخورده‌اند و
-منطق فعلی صفحات (localStorage و mockها) سرجای خود باقی است. اتصال UI به API کار فاز بعد است.
+**دامنهٔ اتصال UI در این تکه محدود است**: فقط صفحهٔ `/notifications/` به API وصل
+شده و زیرساخت مشترک (api.js، auth.js، header-bell.js، زنگ هدر، آیکون خانه) به همهٔ
+صفحه‌ها اضافه شده است. منطق فعلی بقیهٔ صفحات (localStorage و mockها) دست‌نخورده
+باقی است؛ اتصال صفحهٔ همکاری در ۷ب و فروش/محتوا/پروفایل در ۷ج انجام می‌شود.
+جزئیات در `docs/ui_wiring.md`.
 
 ## پیش‌نیازها
 
@@ -191,6 +201,42 @@ GET  /api/v1/notifications/unread-count/  # شمارش خوانده‌نشده�
 - **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و `templates/` و
   `static/` دست‌نخورده‌اند.
 
+## زیرساخت اتصال UI به API (فاز ۷الف)
+
+شرح کامل در **`docs/ui_wiring.md`** است. خلاصه:
+
+- **`static/js/api.js` تنها جای مجاز برای رشتهٔ `/api/v1`** در کل پروژه است. بقیهٔ
+  کدها فقط `HamyarApi.get(path)` / `HamyarApi.post(path, body)` را صدا می‌زنند
+  (مثلاً `apiGet("notifications/")`). این لایه `credentials: "same-origin"` را
+  می‌فرستد، کوکی `csrftoken` را در هدر `X-CSRFToken` برای متدهای تغییردهنده
+  می‌گذارد، پاسخ غیر 2xx را به `{status, code, message}` تبدیل می‌کند و در خطای
+  شبکه پیام ثابت فارسی «ارتباط با سرور برقرار نشد؛ دوباره تلاش کن» می‌دهد.
+- **bootstrap هویت** (`static/js/auth.js`) در هر صفحه اجرا می‌شود: اول
+  `GET auth/me/`؛ اگر ۴۰۳/۴۰۱ بود و `initData` موجود بود، `POST auth/eitaa/`
+  طبق `docs/auth.md`. منبع `initData` طبق `eitaa_docs/06_jssdk_reference.md`
+  `window.Eitaa.WebApp.initData` است (با fallback به `window.EitaaWebApp`،
+  `window.Telegram.WebApp` و پارامتر query برای تست محلی). در مرورگر بدون
+  `initData` هیچ هویت جعلی ساخته نمی‌شود و برنامه در حالت ناشناس می‌ماند و پیام
+  «برای استفاده از حساب، برنامه را از داخل ایتا باز کنید» را نشان می‌دهد.
+- **CSRF**: همهٔ ویوهای صفحه‌ها از `core.mixins.CsrfCookieMixin` (یعنی
+  `@ensure_csrf_cookie`) استفاده می‌کنند تا کوکی `csrftoken` ست شود؛ endpoint ورود
+  بدون توکن CSRF کار می‌کند و POSTهای بعد از ورود توکن را می‌فرستند.
+- **آیکون‌های SVG** دست‌ساز در `static/images/icons/` (`home`, `bell`,
+  `bell-active`, `clock`, `check`, `close`, `empty-bell`) با `viewBox="0 0 24 24"`،
+  بدون `width/height` ثابت، بدون اسکریپت/ارجاع خارجی. در قالب‌ها همیشه با
+  `{% static %}` و `<img alt="">` استفاده می‌شوند. **SVG آپلودی کاربر هیچ‌جا
+  پذیرفته نمی‌شود** (اعتبارسنجی تصویر محصول فقط jpeg/png/webp است).
+- **زنگ اعلان هدر** (`templates/includes/header_bell.html` +
+  `static/js/header-bell.js`): شمارنده از `GET /api/v1/notifications/unread-count/`؛
+  صفر = نشان کاملاً مخفی، بیش از ۹۹ = `+99`. بدون polling؛ فقط بارگذاری صفحه،
+  `pageshow`/`visibilitychange` (حداقل ۳۰ ثانیه از آخرین واکشی) و بعد از خواندن اعلان.
+- **صفحهٔ `/notifications/`** (`templates/notifications.html` +
+  `static/js/notifications.js`): فهرست اعلان‌ها با «بارگذاری بیشتر» (`next`)،
+  دکمهٔ «خوانده شد» برای هر آیتم و «همه را خوانده‌ام»؛ باز کردن صفحه اعلانی را
+  خوانده نمی‌کند. حالت‌های loading/error/empty/anonymous دارد.
+- **`is_owner`**: فیلد `is_owner` که در سریالایزرهای قبلی برای سازگاری مانده
+  دست‌نخورده است؛ حذف/جایگزینی آن کار فازهای بعد است.
+
 ## مسیرها و نام‌های URL
 
 | مسیر | نام URL | قالب | توضیح |
@@ -201,6 +247,7 @@ GET  /api/v1/notifications/unread-count/  # شمارش خوانده‌نشده�
 | `/content/` | `content_tools:index` | `content_tools/index.html` | تولید محتوا |
 | `/collaboration/` | `collaboration:index` | `collaboration/index.html` | شبکه همکاری |
 | `/profile/` | `core:profile` | `core/profile.html` | پروفایل و اشتراک |
+| `/notifications/` | `notifications:index` | `notifications.html` | اعلان‌های درون‌برنامه‌ای (بدون تب فعال در نوار پایین) |
 | `/health/` | `health` | — | بررسی سلامت؛ پاسخ `{"status": "ok"}` با کد 200 |
 | `/api/v1/sales/products/` | `sales_api:product-list` | — | فهرست/ایجاد محصول |
 | `/api/v1/sales/orders/` | `sales_api:order-list` | — | فهرست/ثبت سفارش |
@@ -347,9 +394,9 @@ context.update(active_nav="sales")   # یکی از: home | sales | analytics | c
 
 ### آیکون‌ها
 
-آیکون‌ها فقط از دارایی‌های موجود پروژه (همان URL‌های `uupload.ir`) استفاده می‌کنند و
-هیچ آیکونی دانلود نشده است. آیکون تب «خانه» همان لوگوی برند پروژه است، چون در فایل‌های
-موجود آیکون مستقل «خانه» وجود ندارد.
+چهار تب کناری از دارایی‌های موجود پروژه (همان URL‌های `uupload.ir`) استفاده می‌کنند و
+هیچ آیکونی دانلود نشده است. آیکون تب «خانه» از فاز ۷الف **SVG دست‌ساز مستقل**
+`static/images/icons/home.svg` است (TODO قبلی آیکون خانه بسته شد).
 
 ### رزرو فضای پایین صفحه
 
@@ -374,19 +421,24 @@ analytics/              تحلیل و رشد
 content_tools/          تولید محتوا
 collaboration/          شبکه همکاری
 notifications/          مدل و API اعلان‌های درون‌برنامه‌ای (فاز ۶)
+notifications/views.py, urls.py        صفحهٔ /notifications/ (فاز ۷الف)
 subscriptions/          مدل Plan/Subscription، خدمات سقف پلن، تست
 sales/                  صفحه مدیریت فروش + مدل و API محصول/سفارش
 core/api.py             ساختار یکدست خطای API
 core/validators.py      اعتبارسنجی تصویر محصول و شماره موبایل
 core/pagination.py      صفحه‌بندی مشترک API
+core/mixins.py          CsrfCookieMixin (@ensure_csrf_cookie روی ویوهای صفحه)
 core/management/commands/seed_demo.py   دادهٔ آزمایشی توسعه
 docs/eitaa_miniapp_notes.md             یادداشت مستندات برنامک ایتا
 docs/api_sales.md                       قرارداد API فروش
 docs/api_notifications.md               قرارداد API اعلان‌ها (فاز ۶)
+docs/ui_wiring.md                       زیرساخت اتصال UI به API (فاز ۷الف)
 templates/
   base.html             قالب پایه با بلوک‌های title/extra_head/extra_css/content/extra_js
   includes/header.html  هدر مشترک (سه حالت ظاهری صفحات)
+  includes/header_bell.html   زنگ اعلان هدر + نشان شمارنده
   includes/bottom_nav.html
+  notifications.html    صفحهٔ اعلان‌ها (فاز ۷الف)
   core/home.html, core/profile.html
   sales/index.html, analytics/index.html, content_tools/index.html, collaboration/index.html
   404.html, 500.html
@@ -394,6 +446,11 @@ static/
   css/nav.css
   js/nav.js
   css/shared.css
+  js/api.js             تنها لایهٔ fetch به /api/v1 (تنها جای مجاز این رشته)
+  js/auth.js            bootstrap هویت از initData
+  js/header-bell.js     شمارندهٔ زنگ اعلان هدر
+  js/notifications.js   کنترلر صفحهٔ /notifications/
+  images/icons/*.svg    آیکون‌های SVG دست‌ساز (home, bell, bell-active, clock, check, close, empty-bell)
 subscriptions/migrations/0002_seed_plans.py   بارگذاری چهار پلن با data migration
 sales/migrations/0001_initial.py              جداول Product/Order
 sales/tests/                                  تست‌های محصول/سفارش/گزارش/امنیت/سقف پلن
@@ -429,7 +486,11 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
 - **فایل‌های مرجع**: پوشهٔ `HTML/HTML` و آرشیوهای `.rar` دست‌نخورده‌اند.
 - **`tools/migrate_templates.py`**: ابزار یک‌بارهٔ انتقال HTML به قالب. پس از این فاز
   قالب‌ها را دستی ویرایش کنید؛ اجرای دوبارهٔ این ابزار ویرایش‌های دستی را بازنویسی می‌کند.
-- **دامنهٔ فاز جاری (فاز ۶ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
+- **دامنهٔ فاز جاری (فاز ۷الف)**: زیرساخت اتصال UI به API (api.js، bootstrap
+  هویت، CSRF، آیکون‌های SVG، زنگ اعلان هدر، صفحهٔ `/notifications/`).
+  قالب‌ها و `static/` در این تکه **عمداً** تغییر کرده‌اند (افزودن اسکریپت‌های
+  مشترک، زنگ هدر، آیکون خانه) اما منطق localStorage و mockها دست‌نخورده است.
+- **دامنهٔ فازهای پیشین**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
   (اعتبارسنجی initData ایتا)، کانال، **فرصت همکاری**
   (`collaboration.Opportunity`)، **درخواست همکاری**
   (`collaboration.CollaborationRequest`) و **اعلان درون‌برنامه‌ای**

@@ -1,4 +1,4 @@
-{% firstof header_variant "brand" as variant %}
+{% load static %}{% firstof header_variant "brand" as variant %}
 {% firstof brand_logo_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/brand_logo.jpeg" as logo_url %}
 {% firstof avatar_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/02_avatar_placeholder.png" as avatar_img %}
 {% firstof back_icon_url "https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/10_chevron_orange.png" as back_img %}
@@ -12,12 +12,19 @@
         alt="لوگوی همیار کانال"
         class="brand-logo"
       >
-      <h1 class="header-title">{{ title_text }}</h1>
+      <div class="brand-text">
+        <h1 class="header-title">{{ title_text }}</h1>
+        {# نام نمایشی کاربر پس از ورود با JS پر می‌شود؛ خالی باشد فضایی نمی‌گیرد #}
+        <span class="brand-user" data-user-name></span>
+      </div>
     </div>
 
-    <button type="button" class="back-btn" id="backBtn" aria-label="بازگشت">
-      <img src="{{ back_img }}" alt="بازگشت">
-    </button>
+    <div class="header-actions">
+      {% include "includes/header_bell.html" %}
+      <button type="button" class="back-btn" id="backBtn" aria-label="بازگشت">
+        <img src="{{ back_img }}" alt="بازگشت">
+      </button>
+    </div>
   </header>
 {% else %}
   {# ساختار واحد هدر پنج صفحهٔ عملیاتی؛ تفاوت تحلیل فقط در متن و دارایی لوگوست. #}
@@ -31,14 +38,19 @@
       <div class="brand-text">
         <span class="brand-title">{{ title_text }}</span>
         <span class="brand-subtitle">{{ subtitle_text }}</span>
+        {# نام نمایشی کاربر پس از ورود با JS پر می‌شود؛ خالی باشد فضایی نمی‌گیرد #}
+        <span class="brand-user" data-user-name></span>
       </div>
     </a>
 
-    <a href="{% url 'core:profile' %}" class="header-profile" aria-label="پروفایل کاربری">
-      <img
-        src="{{ avatar_img }}"
-        alt="پروفایل"
-      >
-    </a>
+    <div class="header-actions">
+      {% include "includes/header_bell.html" %}
+      <a href="{% url 'core:profile' %}" class="header-profile" aria-label="پروفایل کاربری">
+        <img
+          src="{{ avatar_img }}"
+          alt="پروفایل"
+        >
+      </a>
+    </div>
   </header>
 {% endif %}

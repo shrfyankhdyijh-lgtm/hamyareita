@@ -1,9 +1,10 @@
 from django.views.generic import TemplateView
 
 from core import assets
+from core.mixins import CsrfCookieMixin
 
 
-class ContentView(TemplateView):
+class ContentView(CsrfCookieMixin, TemplateView):
     """صفحه تولید محتوا؛ تولید واقعی متن در این فاز انجام نمی‌شود."""
 
     template_name = "content_tools/index.html"

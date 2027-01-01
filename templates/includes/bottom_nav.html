@@ -6,14 +6,15 @@
   (چون جهت سند rtl است، نخستین آیتم در DOM در سمت راست قرار می‌گیرد).
 * تب فعال از سمت سرور تعیین می‌شود؛ متغیر active_nav از ویو می‌آید.
 * صفحه پروفایل نوار را می‌بیند ولی هیچ تب فعالی ندارد (active_nav خالی).
-* آیکون‌ها فقط از دارایی‌های موجود پروژه (همان URL‌های uupload.ir) انتخاب شده‌اند؛
-  هیچ آیکونی دانلود نشده است. TODO: آیکون مستقل خانه بعداً با دارایی ارسالی همکار
-  جایگزین شود؛ فعلاً آیکون تب خانه همان لوگوی برند پروژه است.
+* آیکون‌ها فقط از دارایی‌های موجود پروژه (همان URL‌های uupload.ir) یا SVGهای
+  دست‌ساز خود پروژه (static/images/icons/) هستند؛ هیچ آیکونی از اینترنت دانلود
+  نشده است. آیکون مستقل تب خانه اکنون static/images/icons/home.svg است
+  (TODO قبلی «آیکون مستقل خانه» با همین فایل بسته شد).
 
 کلاس hide-divider روی آیتم سمت راستِ تب فعال قرار می‌گیرد تا خط جداکننده
 بین تب فعال و همسایه‌اش حذف شود (هم‌رفتار با نسخه اصلی index.html).
 {% endcomment %}
-{% with asset_base="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/" %}
+{% load static %}{% with asset_base="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/" %}
 <div class="bottom-nav-wrapper">
   <nav class="bottom-nav" aria-label="ناوبری اصلی">
     <a href="{% url 'sales:index' %}"
@@ -36,7 +37,7 @@
        class="nav-item{% if active_nav == 'home' %} active{% endif %}{% if active_nav == 'content' %} hide-divider{% endif %}"
        data-nav="home"
        aria-label="خانه"{% if active_nav == 'home' %} aria-current="page"{% endif %}>
-      <img src="{{ asset_base }}brand_logo.jpeg" alt="" aria-hidden="true">
+      <img src="{% static 'images/icons/home.svg' %}" alt="" aria-hidden="true" class="nav-icon-home">
       <span class="nav-label">خانه</span>
     </a>
 

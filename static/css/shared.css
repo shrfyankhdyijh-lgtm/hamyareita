@@ -103,6 +103,83 @@
   transform: scale(0.94);
 }
 
+/* نام نمایشی کاربر (پس از ورود با JS پر می‌شود؛ خالی باشد فضایی نمی‌گیرد) */
+.brand-user {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brand-orange);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+.brand-user:empty {
+  display: none;
+}
+
+/* اکشن‌های سمت چپ هدر: زنگ اعلان‌ها + آواتار/دکمهٔ بازگشت */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+/* زنگ اعلان‌ها — ناحیهٔ لمس حداقل ۴۴×۴۴ پیکسل */
+.header-bell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  text-decoration: none;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header-bell .bell-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.header-bell:active {
+  transform: scale(0.94);
+}
+
+.header-bell:focus-visible {
+  outline: 2px solid var(--brand-orange);
+  outline-offset: 2px;
+}
+
+/* نشان شمارندهٔ اعلان‌های خوانده‌نشده (صفر → کاملاً مخفی) */
+.bell-badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(255, 107, 0, 0.35);
+  pointer-events: none;
+}
+
+.bell-badge[hidden] {
+  display: none !important;
+}
+
 /* پروفایل دکمهٔ بازگشت دارد و آواتار هدر ندارد؛ باقی ابعاد همان توکن مشترک است. */
 .app-header .header-title {
   font-size: var(--header-title-size);

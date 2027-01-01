@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}اعلان‌ها | همیار کانال{% endblock %}
+
+{% block viewport %}<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-tint: rgba(255, 107, 0, 0.10);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --header-height: 68px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a, button {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 16px 14px 32px;
+      background: linear-gradient(180deg, #FFF4E6 0%, #FFFFFF 18%, #FFFFFF 100%);
+      text-align: right;
+    }
+
+    /* سرصفحهٔ صفحه: عنوان + دکمهٔ «همه را خوانده‌ام» */
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .notif-heading {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .notif-readall {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #FDE2C4;
+      background: #FFF7ED;
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .notif-readall img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .notif-readall:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* حالت‌ها: بارگذاری / خطا / خالی / ناشناس */
+    .notif-state {
+      background: #FFFFFF;
+      border: 1px solid #F1F2F4;
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.9;
+    }
+
+    .notif-state[hidden] {
+      display: none;
+    }
+
+    .notif-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .notif-state img {
+      display: block;
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      margin: 0 auto 8px;
+    }
+
+    .notif-state-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .notif-retry {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin-top: 10px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.22);
+    }
+
+    /* اسکلت بارگذاری (بدون لرزش چیدمان) */
+    .notif-skeleton {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notif-skeleton span {
+      display: block;
+      height: 86px;
+      border-radius: 20px;
+      background: linear-gradient(90deg, #F3F4F6 0%, #FAFAFA 50%, #F3F4F6 100%);
+      border: 1px solid #F1F2F4;
+    }
+
+    /* فهرست اعلان‌ها */
+    .notif-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notif-item {
+      background: #FFFFFF;
+      border: 1px solid #F1F2F4;
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .notif-item.is-unread {
+      border-color: #FDE2C4;
+      background: linear-gradient(180deg, #FFF9F2 0%, #FFFFFF 60%);
+    }
+
+    .notif-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notif-kind {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-tint);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .notif-unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.14);
+    }
+
+    .notif-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .notif-body {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .notif-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .notif-actor {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .notif-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      direction: rtl;
+    }
+
+    .notif-time-icon {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    .notif-action {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 2px;
+    }
+
+    .notif-read-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #FDE2C4;
+      background: #FFF7ED;
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .notif-read-btn .notif-btn-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    .notif-read-btn:disabled,
+    .notif-read-btn.is-busy {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .notif-read-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .notif-more {
+      display: block;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 12px;
+      border: 1px solid #ECEEF2;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+    }
+
+    .notif-more[hidden] {
+      display: none;
+    }
+
+    .notif-more:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .notif-inline-error {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #B42318;
+      text-align: center;
+    }
+
+    .notif-inline-error[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 360px) {
+      .main-content {
+        padding: 14px 12px 32px;
+      }
+
+      .notif-heading {
+        font-size: 15px;
+      }
+
+      .notif-readall {
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <section
+    class="notif-page"
+    data-notifications-page
+    data-icon-clock="{% static 'images/icons/clock.svg' %}"
+    data-icon-check="{% static 'images/icons/check.svg' %}"
+    aria-label="اعلان‌ها"
+  >
+    <div class="notif-head">
+      <h2 class="notif-heading">اعلان‌های من</h2>
+      <button type="button" class="notif-readall" data-read-all disabled aria-disabled="true">
+        <img src="{% static 'images/icons/check.svg' %}" alt="" aria-hidden="true">
+        <span>همه را خوانده‌ام</span>
+      </button>
+    </div>
+
+    {# حالت بارگذاری: اسکلت ساده بدون لرزش چیدمان #}
+    <div class="notif-state" data-state="loading" role="status" aria-live="polite">
+      <div class="notif-skeleton" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <span class="notif-sr-only">در حال بارگذاری اعلان‌ها…</span>
+    </div>
+
+    {# حالت خطا با پیام فارسی و دکمهٔ تلاش دوباره #}
+    <div class="notif-state" data-state="error" hidden>
+      <img src="{% static 'images/icons/close.svg' %}" alt="" aria-hidden="true">
+      <p class="notif-state-title">دریافت اعلان‌ها ممکن نشد</p>
+      <p data-error-text>ارتباط با سرور برقرار نشد؛ دوباره تلاش کن</p>
+      <button type="button" class="notif-retry" data-retry>تلاش دوباره</button>
+    </div>
+
+    {# حالت خالی #}
+    <div class="notif-state" data-state="empty" hidden>
+      <img src="{% static 'images/icons/empty-bell.svg' %}" alt="" aria-hidden="true">
+      <p class="notif-state-title">اعلانی نداری</p>
+      <p>هر وقت درخواست همکاری جدیدی ثبت یا پاسخ داده شود، اینجا خبردار می‌شوی.</p>
+    </div>
+
+    {# حالت ناشناس: بدون initData هیچ هویت جعلی ساخته نمی‌شود #}
+    <div class="notif-state" data-state="anonymous" hidden>
+      <img src="{% static 'images/icons/bell.svg' %}" alt="" aria-hidden="true">
+      <p class="notif-state-title">ورود به حساب انجام نشده است</p>
+      <p data-anonymous-text>برای استفاده از حساب، برنامه را از داخل ایتا باز کنید</p>
+    </div>
+
+    <ul class="notif-list" data-notif-list></ul>
+
+    <p class="notif-inline-error" data-more-error hidden></p>
+
+    <button type="button" class="notif-more" data-load-more hidden>بارگذاری بیشتر</button>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/notifications.js' %}" defer></script>
+{% endblock %}

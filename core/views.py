@@ -3,6 +3,7 @@ from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
 from core import assets
+from core.mixins import CsrfCookieMixin
 
 
 @require_GET
@@ -14,7 +15,7 @@ def health(request):
     return JsonResponse({"status": "ok"})
 
 
-class HomeView(TemplateView):
+class HomeView(CsrfCookieMixin, TemplateView):
     """صفحه خانه؛ نقطه شروع مسیرهای اصلی."""
 
     template_name = "core/home.html"
@@ -32,7 +33,7 @@ class HomeView(TemplateView):
         return context
 
 
-class ProfileView(TemplateView):
+class ProfileView(CsrfCookieMixin, TemplateView):
     """
     صفحه پروفایل.
     طبق تصمیم کارفرما نوار ناوبری پایین در این صفحه هم دیده می‌شود،

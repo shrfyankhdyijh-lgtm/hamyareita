@@ -28,6 +28,10 @@
   {# کامپوننت مشترک ناوبری پایین — یک منبع واحد برای همه صفحات، از جمله پروفایل #}
   {% include "includes/bottom_nav.html" %}
 
+  {# لایهٔ API (تنها نقطهٔ مجاز برای پیشوند مسیر API)، bootstrap هویت و شمارندهٔ زنگ هدر #}
+  <script src="{% static 'js/api.js' %}" defer></script>
+  <script src="{% static 'js/auth.js' %}" defer></script>
+  <script src="{% static 'js/header-bell.js' %}" defer></script>
   <script src="{% static 'js/nav.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>

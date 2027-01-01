@@ -1,9 +1,10 @@
 from django.views.generic import TemplateView
 
 from core import assets
+from core.mixins import CsrfCookieMixin
 
 
-class CollaborationView(TemplateView):
+class CollaborationView(CsrfCookieMixin, TemplateView):
     """صفحه شبکه همکاری؛ فهرست کانال‌ها فعلاً همان داده نمایشی داخل صفحه است."""
 
     template_name = "collaboration/index.html"

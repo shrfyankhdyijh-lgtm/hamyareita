@@ -217,18 +217,27 @@ class BottomNavTests(SimpleTestCase):
         self.assertEqual(css.count("padding-bottom: calc(var(--nav-height) + 32px)"), 1)
         self.assertIn("--nav-height: 76px", css)
 
-    def test_home_icon_has_follow_up_todo(self):
+    def test_home_tab_icon_is_the_standalone_svg(self):
+        """
+        فاز ۷الف: TODO قبلی «آیکون مستقل خانه» بسته شد و تب خانه اکنون
+        `static/images/icons/home.svg` را استفاده می‌کند (نه لوگوی برند).
+        """
         nav = (BASE_DIR / "templates" / "includes" / "bottom_nav.html").read_text(encoding="utf-8")
-        self.assertIn("TODO", nav)
-        self.assertIn("آیکون مستقل خانه", nav)
+        self.assertIn("images/icons/home.svg", nav)
+        self.assertNotIn("brand_logo.jpeg", nav)
+        self.assertIn("TODO قبلی «آیکون مستقل خانه»", nav)
 
     def test_nav_icons_use_existing_project_assets_only(self):
+        """چهار آیکون از دارایی‌های موجود پروژه‌اند و آیکون خانه SVG دست‌ساز خود پروژه است."""
         html = self.client.get("/").content.decode()
         nav_block = re.search(r'<nav class="bottom-nav".*?</nav>', html, re.S).group(0)
         srcs = re.findall(r'<img src="([^"]+)"', nav_block)
         self.assertEqual(len(srcs), 5)
         for src in srcs:
-            self.assertTrue(src.startswith("https://s31.uupload.ir/"), src)
+            self.assertTrue(
+                src.startswith("https://s31.uupload.ir/") or src == "/static/images/icons/home.svg",
+                src,
+            )
 
     def test_no_html_file_references_in_rendered_output(self):
         for _name, url, _template, _nav in PAGES:
@@ -454,18 +463,20 @@ class ProjectHygieneTests(SimpleTestCase):
                     offenders.append(str(path.relative_to(BASE_DIR)))
         self.assertEqual(offenders, [])
 
-    def test_ui_is_not_wired_to_the_api_in_these_phases(self):
+    def test_api_prefix_is_only_referenced_in_api_js(self):
         """
-        قالب‌ها و فایل‌های static در فازهای بک‌اند دست‌نخورده می‌مانند؛ اتصال UI
-        به API کار فاز ۷ است. پس تا آن زمان هیچ ارجاعی به `/api/v1/` نباید در
-        `templates/` و `static/` باشد (این تست در فاز ۷ آگاهانه به‌روز می‌شود).
+        فاز ۷الف: UI به API وصل شد، اما از یک نقطه: `static/js/api.js`.
+        هیچ قالب یا فایل static دیگری نباید رشتهٔ `/api/v1` را داشته باشد
+        (جزئیات و تست کامل در `core/tests_ui_wiring.py`).
         """
         offenders = []
         for root in ("templates", "static"):
             for path in (BASE_DIR / root).rglob("*"):
                 if not path.is_file():
                     continue
-                if "/api/v1/" in path.read_text(encoding="utf-8", errors="ignore"):
+                if path.resolve() == (BASE_DIR / "static" / "js" / "api.js").resolve():
+                    continue
+                if "/api/v1" in path.read_text(encoding="utf-8", errors="ignore"):
                     offenders.append(str(path.relative_to(BASE_DIR)))
         self.assertEqual(offenders, [])
 

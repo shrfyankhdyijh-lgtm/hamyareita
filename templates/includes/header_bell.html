@@ -1,0 +1,13 @@
+{% load static %}{# زنگ اعلان‌ها در هدر مشترک — شمارنده با static/js/header-bell.js پر می‌شود #}
+<a href="{% url 'notifications:index' %}" class="header-bell" aria-label="اعلان‌ها">
+  <img
+    src="{% static 'images/icons/bell.svg' %}"
+    alt=""
+    aria-hidden="true"
+    class="bell-icon"
+    data-bell-icon
+    data-icon-idle="{% static 'images/icons/bell.svg' %}"
+    data-icon-active="{% static 'images/icons/bell-active.svg' %}"
+  >
+  <span class="bell-badge" data-bell-badge hidden></span>
+</a>
