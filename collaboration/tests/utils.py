@@ -1,15 +1,21 @@
-"""زیرساخت مشترک تست‌های API فرصت‌های همکاری (فاز ۴ سند)."""
+"""زیرساخت مشترک تست‌های API فرصت‌ها و درخواست‌های همکاری (فاز ۴ و ۵ سند)."""
+import uuid
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
-from collaboration.models import Opportunity
+from collaboration.models import CollaborationRequest, Opportunity
 from core.models import Channel
 
 User = get_user_model()
 
 OPPORTUNITIES_URL = "/api/v1/opportunities/"
 MINE_URL = "/api/v1/opportunities/mine/"
+REQUESTS_RECEIVED_URL = "/api/v1/collaboration/requests/received/"
+REQUESTS_SENT_URL = "/api/v1/collaboration/requests/sent/"
+REQUEST_MESSAGE = "سلام، برای تبادل محتوا با کانال شما آماده‌ایم."
 
 
 class CollaborationApiTestCase(TestCase):
@@ -90,3 +96,58 @@ class CollaborationApiTestCase(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         opportunity.refresh_from_db()
         return opportunity
+
+    # ------------------------------------------- کمکی‌های درخواست همکاری (فاز ۵)
+    def opportunity_for_requests(self, **kwargs):
+        """فرصت منتشرشدهٔ کاربر B — گیرندهٔ پیش‌فرض درخواست‌ها."""
+        return self.make_published(owner=self.other, **kwargs)
+
+    def post_request(self, opportunity, client=None, body=None):
+        """ثبت درخواست برای فرصت (پیش‌فرض: کاربر A فرستنده است)."""
+        client = client if client is not None else self.client
+        payload = {"message": REQUEST_MESSAGE}
+        payload.update(body or {})
+        return client.post(
+            f"{OPPORTUNITIES_URL}{opportunity.id}/requests/", payload, format="json"
+        )
+
+    def make_request(self, opportunity=None, sender=None, **kwargs):
+        """ساخت مستقیم رکورد درخواست (برای تست‌های سرویس/قید دیتابیس)."""
+        opportunity = opportunity or self.opportunity_for_requests()
+        sender = sender or self.owner
+        defaults = {"message": "پیشنهاد همکاری", "receiver": opportunity.owner}
+        defaults.update(kwargs)
+        return CollaborationRequest.objects.create(
+            opportunity=opportunity, sender=sender, **defaults
+        )
+
+    def request_detail_url(self, collaboration_request):
+        return f"/api/v1/collaboration/requests/{collaboration_request.id}/"
+
+    def request_action_url(self, collaboration_request, action):
+        return f"{self.request_detail_url(collaboration_request)}{action}/"
+
+    def request_action(self, action, collaboration_request, client=None):
+        """اجرای cancel/accept/reject روی یک درخواست."""
+        client = client if client is not None else self.client
+        return client.post(self.request_action_url(collaboration_request, action), {}, format="json")
+
+    def third_client(self):
+        """کلاینت احرازشدهٔ کاربر سوم (نه فرستنده و نه گیرندهٔ فرصت‌ها)."""
+        user = User.objects.create_user(
+            username=f"opp_third_{uuid.uuid4().hex[:8]}", password="TestPass!1234"
+        )
+        return self.authenticated(user)
+
+    def prepare_request(self, status, **kwargs):
+        """درخواست با وضعیت مشخص (accepted/rejected/cancelled) برای تست گذرهای نامعتبر."""
+        collaboration_request = self.make_request(**kwargs)
+        now = timezone.now()
+        updates = {"status": status, "updated_at": now}
+        if status in CollaborationRequest.RESPONDED_STATUSES:
+            updates["responded_at"] = now
+        elif status == CollaborationRequest.Status.CANCELLED:
+            updates["cancelled_at"] = now
+        CollaborationRequest.objects.filter(pk=collaboration_request.pk).update(**updates)
+        collaboration_request.refresh_from_db()
+        return collaboration_request

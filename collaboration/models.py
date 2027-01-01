@@ -21,6 +21,10 @@ OPPORTUNITY_CATEGORY_MAX = 40
 OPPORTUNITY_TYPE_MAX = 30
 OPPORTUNITY_STATUS_MAX = 12
 
+# سقف طول پیام درخواست همکاری
+REQUEST_MESSAGE_MAX = 1000
+REQUEST_STATUS_MAX = 12
+
 
 class Opportunity(models.Model):
     """فرصت همکاری کانال کاربر (تبادل محتوا، تبلیغ متقابل، معرفی کانال و ...)."""
@@ -116,3 +120,87 @@ class Opportunity(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class CollaborationRequest(models.Model):
+    """
+    درخواست همکاری برای یک فرصت «منتشرشده» (فاز ۵ سند).
+
+    در MVP فقط «درخواست برای فرصت» پیاده می‌شود؛ درخواست مستقیم به کانال
+    (بدون فرصت) در این نسخه وجود ندارد. `receiver` همیشه مالک فرصت است و از
+    بدنهٔ درخواست خوانده نمی‌شود.
+
+    قید دیتابیس: برای هر `(opportunity, sender)` فقط **یک** درخواست فعال
+    (`status=pending`) می‌تواند وجود داشته باشد؛ درخواست‌های rejected/cancelled
+    مانع ثبت درخواست جدید نمی‌شوند (قید جزئی/partial با `condition`).
+    """
+
+    class Status(models.TextChoices):
+        """وضعیت درخواست؛ برچسب فارسی برای نمایش در UI."""
+
+        PENDING = "pending", "در انتظار پاسخ"
+        ACCEPTED = "accepted", "پذیرفته‌شده"
+        REJECTED = "rejected", "ردشده"
+        CANCELLED = "cancelled", "لغوشده"
+
+    # جدول انتقال‌های مجاز — منبع واحد قواعد (در collaboration.services مصرف می‌شود)
+    STATUS_TRANSITIONS = {
+        Status.PENDING: {Status.ACCEPTED, Status.REJECTED, Status.CANCELLED},
+    }
+
+    DEFAULT_STATUS = Status.PENDING
+    ACTIVE_STATUS = Status.PENDING
+    RESPONDED_STATUSES = {Status.ACCEPTED, Status.REJECTED}
+
+    opportunity = models.ForeignKey(
+        Opportunity,
+        on_delete=models.PROTECT,
+        related_name="requests",
+        verbose_name="فرصت همکاری",
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="sent_collaboration_requests",
+        verbose_name="فرستنده",
+    )
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="received_collaboration_requests",
+        verbose_name="گیرنده",
+        help_text="همیشه مالک فرصت همکاری است.",
+    )
+    message = models.TextField("پیام", max_length=REQUEST_MESSAGE_MAX)
+    status = models.CharField(
+        "وضعیت",
+        max_length=REQUEST_STATUS_MAX,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField("زمان پاسخ", null=True, blank=True)
+    cancelled_at = models.DateTimeField("زمان لغو", null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "درخواست همکاری"
+        verbose_name_plural = "درخواست‌های همکاری"
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["receiver", "status"], name="collab_req_receiver_stat_idx"),
+            models.Index(fields=["sender", "status"], name="collab_req_sender_status_idx"),
+            models.Index(fields=["opportunity", "status"], name="collab_req_opp_status_idx"),
+        ]
+        constraints = [
+            # فقط یک درخواست «در انتظار پاسخ» برای هر (فرصت، فرستنده)
+            models.UniqueConstraint(
+                fields=["opportunity", "sender"],
+                condition=models.Q(status="pending"),
+                name="collab_req_unique_pending",
+            ),
+        ]
+
+    def __str__(self):
+        return f"درخواست {self.sender_id} → {self.receiver_id} ({self.status})"

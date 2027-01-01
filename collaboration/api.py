@@ -15,9 +15,10 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from collaboration import errors
-from collaboration.models import Opportunity
+from collaboration import errors, services
+from collaboration.models import CollaborationRequest, Opportunity
 from collaboration.serializers import OpportunitySerializer
+from collaboration.serializers_requests import CollaborationRequestSerializer
 from collaboration.services import change_status
 from core.api import validation_error
 from core.pagination import StandardPageNumberPagination
@@ -31,6 +32,7 @@ PROTECTED_ACTIONS = {
     "publish",
     "archive",
     "mine",
+    "requests",
 }
 
 # فهرست بستهٔ ordering (whitelist) — مقدار نامعتبر → ۴۰۰
@@ -44,6 +46,10 @@ ORDERING_OPTIONS = {
 
 PUBLIC_ORDERING = ("-published_at", "-id")
 MINE_ORDERING = ("-created_at", "-id")
+
+# فهرست بستهٔ ordering درخواست‌های همکاری
+REQUEST_ORDERING_OPTIONS = {"-created_at", "created_at", "-responded_at"}
+REQUEST_DEFAULT_ORDERING = ("-created_at", "-id")
 
 
 class OpportunityPagination(StandardPageNumberPagination):
@@ -219,3 +225,171 @@ class OpportunityViewSet(ModelViewSet):
                 "results": self.get_serializer(queryset, many=True).data,
             }
         )
+
+    # ------------------------------------------------- درخواست همکاری (فاز ۵)
+    @action(detail=True, methods=["post"], url_path="requests")
+    def requests(self, request, pk=None):
+        """
+        ثبت درخواست همکاری برای یک فرصت **منتشرشده**
+        (`POST /api/v1/opportunities/<id>/requests/`).
+
+        فرصت ناموجود یا `draft`/`archived` → ۴۰۴ (وجود رکورد افشا نمی‌شود)؛
+        فرصت خودِ کاربر → ۴۰۰ `cannot_request_own_opportunity`؛ درخواست فعال
+        تکراری → ۴۰۹ `duplicate_active_request`. گیرنده همیشه مالک فرصت است.
+        """
+        opportunity = (
+            Opportunity.objects.select_related("owner")
+            .filter(pk=pk, status=Opportunity.Status.PUBLISHED)
+            .first()
+        )
+
+        serializer = CollaborationRequestSerializer(
+            data=request.data, context={"request": request}
+        )
+        serializer.is_valid(raise_exception=True)
+
+        created = services.create_request(
+            opportunity=opportunity,
+            sender=request.user,
+            message=serializer.validated_data["message"],
+        )
+        return Response(
+            CollaborationRequestSerializer(created, context={"request": request}).data,
+            status=201,
+        )
+
+
+class CollaborationRequestViewSet(ModelViewSet):
+    """
+    درخواست‌های همکاری: جزئیات برای طرفین، فهرست‌های `received`/`sent` و
+    گذرهای `cancel`/`accept`/`reject`.
+
+    محدودهٔ کوئری بر اساس اکشن تعیین می‌شود تا هیچ کاربری درخواست دیگران را
+    نبیند؛ دسترسی غیرمجاز → ۴۰۴ (نه ۴۰۳ افشاگر).
+    """
+
+    serializer_class = CollaborationRequestSerializer
+    pagination_class = OpportunityPagination
+    permission_classes = [IsAuthenticated]
+    queryset = CollaborationRequest.objects.all()
+
+    def get_queryset(self):
+        """
+        محدودهٔ کوئری بر اساس اکشن:
+            * `received`/`accept`/`reject` → فقط درخواست‌هایی که کاربر گیرندهٔ آن‌هاست
+            * `sent`/`cancel` → فقط درخواست‌های ارسالی کاربر
+            * `retrieve` → فقط درخواست‌هایی که کاربر طرف آن‌هاست (فرستنده یا گیرنده)
+        """
+        queryset = CollaborationRequest.objects.select_related(
+            "opportunity",
+            "opportunity__channel",
+            "sender",
+            "receiver",
+            "sender__profile",
+            "receiver__profile",
+        )
+        user = self.request.user
+        action = self.action
+
+        if action in {"received", "accept", "reject"}:
+            return queryset.filter(receiver=user)
+        if action in {"sent", "cancel"}:
+            return queryset.filter(sender=user)
+        if action == "retrieve":
+            return queryset.filter(Q(sender=user) | Q(receiver=user))
+        return queryset.none()
+
+    def retrieve(self, request, pk=None):
+        """جزئیات درخواست؛ فقط برای فرستنده یا گیرنده (غیر آن ۴۰۴)."""
+        instance = self.get_object()
+        return Response(self.get_serializer(instance).data)
+
+    def _filter(self, queryset):
+        """فیلتر `status` و مرتب‌سازی whitelist روی فهرست‌های received/sent."""
+        params = self.request.query_params
+
+        status = (params.get("status") or "").strip()
+        if status:
+            if status not in CollaborationRequest.Status.values:
+                raise errors.invalid_status_filter(
+                    message="وضعیت انتخابی برای درخواست‌های همکاری نامعتبر است.",
+                    field_message="مقدار مجاز یکی از pending/accepted/rejected/cancelled است.",
+                )
+            queryset = queryset.filter(status=status)
+
+        ordering = (params.get("ordering") or "").strip()
+        if ordering:
+            if ordering not in REQUEST_ORDERING_OPTIONS:
+                raise validation_error({"ordering": ["مقدار مرتب‌سازی معتبر نیست."]})
+            return queryset.order_by(ordering, "-id")
+        return queryset.order_by(*REQUEST_DEFAULT_ORDERING)
+
+    def _list(self, queryset):
+        """فهرست صفحه‌بندی‌شده با ساختار یکدست {"count","next","previous","results"}."""
+        queryset = self._filter(queryset)
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            return self.get_paginated_response(self.get_serializer(page, many=True).data)
+        return Response(
+            {
+                "count": queryset.count(),
+                "next": None,
+                "previous": None,
+                "results": self.get_serializer(queryset, many=True).data,
+            }
+        )
+
+    @action(detail=False, methods=["get"], url_path="received")
+    def received(self, request):
+        """درخواست‌های دریافتی کاربر (`receiver=request.user`)."""
+        return self._list(self.get_queryset())
+
+    @action(detail=False, methods=["get"], url_path="sent")
+    def sent(self, request):
+        """درخواست‌های ارسالی کاربر (`sender=request.user`)."""
+        return self._list(self.get_queryset())
+
+    @staticmethod
+    def _reject_body(request):
+        """اکشن‌های تغییر وضعیت هیچ ورودی بدنه نمی‌پذیرند (هر فیلد → ۴۰۰)."""
+        keys = set(request.data.keys()) if hasattr(request.data, "keys") else set()
+        if keys:
+            raise validation_error(
+                {key: ["این فیلد در این درخواست مجاز نیست."] for key in sorted(keys)}
+            )
+
+    @action(detail=True, methods=["post"], url_path="cancel")
+    def cancel(self, request, pk=None):
+        """لغو درخواست توسط فرستنده (pending → cancelled؛ `cancelled_at` پر می‌شود)."""
+        self._reject_body(request)
+        instance = self.get_object()
+        updated = services.respond_to_request(
+            request_id=instance.pk, target=CollaborationRequest.Status.CANCELLED
+        )
+        return Response(self.get_serializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="accept")
+    def accept(self, request, pk=None):
+        """
+        پذیرش درخواست توسط گیرنده (pending → accepted؛ `responded_at` پر می‌شود).
+
+        «پذیرش» فقط موافقت اولیهٔ گیرنده برای شروع هماهنگی است و هیچ تضمین
+        اجرای تبلیغ/تعهد فروشگاهی ایجاد نمی‌کند (در `docs/api_collaboration.md`
+        و همین docstring صریح ذکر شده است).
+        """
+        self._reject_body(request)
+        instance = self.get_object()
+        updated = services.respond_to_request(
+            request_id=instance.pk, target=CollaborationRequest.Status.ACCEPTED
+        )
+        return Response(self.get_serializer(updated).data)
+
+    @action(detail=True, methods=["post"], url_path="reject")
+    def reject(self, request, pk=None):
+        """رد درخواست توسط گیرنده (pending → rejected؛ `responded_at` پر می‌شود)."""
+        self._reject_body(request)
+        instance = self.get_object()
+        updated = services.respond_to_request(
+            request_id=instance.pk, target=CollaborationRequest.Status.REJECTED
+        )
+        return Response(self.get_serializer(updated).data)

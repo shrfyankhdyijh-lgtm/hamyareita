@@ -6,9 +6,11 @@
 وضعیت فعلی مخزن:
 
 > برچسب فازها: «فاز ۲ سند» = اسکلت بک‌اند، «مدل داده و API فروش» = فاز پیشین،
-> «هویت و مالکیت کانال» = فاز پیشین، و **فاز ۴ سند (فاز جاری)** = فرصت‌های همکاری.
+> «هویت و مالکیت کانال» = فاز پیشین، «فرصت‌های همکاری» = فاز پیشین، و
+> **فاز ۵ سند (فاز جاری)** = درخواست‌های همکاری.
 > شرح هویت در بخش «ورود برنامک ایتا (فاز ۳ سند)» و `docs/auth.md`، و شرح فرصت‌ها
-> در بخش «فرصت‌های همکاری (فاز ۴ سند)» و `docs/api_collaboration.md` است.
+> در بخش «فرصت‌های همکاری (فاز ۴ سند)» و «درخواست‌های همکاری (فاز ۵ سند)» و
+> `docs/api_collaboration.md` است.
 
 - **فاز ۲ سند**: اسکلت **Django 5.2 + Django REST Framework**، انتقال شش صفحهٔ استاتیک
   به قالب‌های Django و کامپوننت مشترک ناوبری پایین.
@@ -16,9 +18,12 @@
   `Plan`/`Subscription`، API نسخه‌دار `/api/v1/sales/`، کنترل سقف پلن و مالکیت داده.
 - **هویت و مالکیت کانال** (فاز پیشین): هویت کاربر بر پایهٔ initData ایتا، مدل
   `Channel` و مالکیت آن، API `/api/v1/auth/` و `/api/v1/channels/`.
-- **فاز ۴ سند (فاز جاری)**: مدل و API «فرصت همکاری» با وضعیت‌های
+- **فرصت‌های همکاری** (فاز پیشین): مدل و API «فرصت همکاری» با وضعیت‌های
   draft/published/archived، مالکیت سمت سرور، فیلتر/مرتب‌سازی و صفحه‌بندی —
   `/api/v1/opportunities/`.
+- **فاز ۵ سند (فاز جاری)**: مدل و API «درخواست همکاری» برای فرصت‌های منتشرشده
+  (`pending`/`accepted`/`rejected`/`cancelled`) با قید «یک درخواست فعال برای هر
+  فرصت و فرستنده» و گذرهای cancel/accept/reject سمت سرور.
 
 **UI در این فاز تغییر نکرده است**: قالب‌ها، `static/css/*` و `static/js/*` دست‌نخورده‌اند و
 منطق فعلی صفحات (localStorage و mockها) سرجای خود باقی است. اتصال UI به API کار فاز بعد است.
@@ -131,6 +136,33 @@ POST                 /api/v1/opportunities/<id>/archive/  # draft/published → 
 - **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و در این فاز هیچ فایلی
   در `templates/` و `static/` تغییر نکرده است.
 
+## درخواست‌های همکاری (فاز ۵ سند)
+
+مدل `collaboration.CollaborationRequest` — درخواست همکاری **فقط برای فرصت‌های
+`published`**؛ در MVP «درخواست مستقیم به کانال» وجود ندارد. قرارداد کامل در
+`docs/api_collaboration.md` §۸ آمده است.
+
+```
+POST /api/v1/opportunities/<id>/requests/                 # ثبت درخواست (پیش‌فرض pending)
+GET  /api/v1/collaboration/requests/received/             # درخواست‌های دریافتی من
+GET  /api/v1/collaboration/requests/sent/                 # درخواست‌های ارسالی من
+GET  /api/v1/collaboration/requests/<id>/                 # جزئیات (فقط طرفین)
+POST /api/v1/collaboration/requests/<id>/accept/          # پذیرش (گیرنده = مالک فرصت)
+POST /api/v1/collaboration/requests/<id>/reject/          # رد (گیرنده)
+POST /api/v1/collaboration/requests/<id>/cancel/          # لغو (فرستنده)
+```
+
+- قید دیتابیس: برای هر (فرصت، فرستنده) فقط **یک** درخواست `pending` مجاز است
+  (`UniqueConstraint` جزئی روی SQLite)؛ درخواست تکراری → `409 duplicate_active_request`.
+- فرصت `draft`/`archived` یا ناموجود → `404`؛ درخواست برای فرصت خودِ کاربر →
+  `400 cannot_request_own_opportunity`.
+- «پذیرش» فقط **موافقت اولیهٔ شروع هماهنگی** است؛ هیچ تضمین اجرای تبلیغ یا تعهدی
+  در مدل/پاسخ وجود ندارد.
+- تغییر وضعیت‌ها با `select_for_update` داخل تراکنش انجام می‌شود تا برخورد
+  هم‌زمان به به‌روزرسانی گم‌شده تبدیل نشود؛ اعلان‌ها (Notification) کار **فاز ۶** است.
+- **UI هنوز به این endpointها وصل نیست** (اتصال در فاز ۷) و `templates/` و
+  `static/` دست‌نخورده‌اند.
+
 ## مسیرها و نام‌های URL
 
 | مسیر | نام URL | قالب | توضیح |
@@ -152,6 +184,13 @@ POST                 /api/v1/opportunities/<id>/archive/  # draft/published → 
 | `/api/v1/channels/` | `core_api:channel-list` | — | فهرست/ایجاد کانال کاربر |
 | `/api/v1/opportunities/` | `collaboration_api:opportunity-list` | — | فهرست عمومی/ایجاد فرصت همکاری |
 | `/api/v1/opportunities/mine/` | `collaboration_api:opportunity-mine` | — | فهرست فرصت‌های خود کاربر |
+| `/api/v1/opportunities/<id>/requests/` | `collaboration_api:opportunity-requests` | — | ثبت درخواست همکاری برای فرصت منتشرشده |
+| `/api/v1/collaboration/requests/received/` | `collaboration_api:collaboration-request-received` | — | درخواست‌های دریافتی کاربر |
+| `/api/v1/collaboration/requests/sent/` | `collaboration_api:collaboration-request-sent` | — | درخواست‌های ارسالی کاربر |
+| `/api/v1/collaboration/requests/<id>/` | `collaboration_api:collaboration-request-detail` | — | جزئیات درخواست (طرفین) |
+| `/api/v1/collaboration/requests/<id>/accept/` | `collaboration_api:collaboration-request-accept` | — | پذیرش توسط گیرنده |
+| `/api/v1/collaboration/requests/<id>/reject/` | `collaboration_api:collaboration-request-reject` | — | رد توسط گیرنده |
+| `/api/v1/collaboration/requests/<id>/cancel/` | `collaboration_api:collaboration-request-cancel` | — | لغو توسط فرستنده |
 
 ### ریدایرکت مسیرهای قدیمی
 
@@ -179,6 +218,7 @@ POST                 /api/v1/opportunities/<id>/archive/  # draft/published → 
 | `core` | `UsedInitData` | `hash` یکتا برای جلوگیری از بازپخش initData |
 | `core` | `Channel` | کانال کاربر (مالک `PROTECT`)، شناسهٔ ایتا (nullable/unique)، فعال/غیرفعال |
 | `collaboration` | `Opportunity` | فرصت همکاری: مالک + کانال، دسته/نوع (whitelist)، وضعیت `draft`/`published`/`archived`، `published_at` |
+| `collaboration` | `CollaborationRequest` | درخواست همکاری: فرصت + فرستنده + گیرنده (= مالک فرصت)، پیام، وضعیت `pending`/`accepted`/`rejected`/`cancelled`، قید «یک درخواست فعال» |
 
 همهٔ مدل‌های کسب‌وکار `owner` دارند و کوئری‌ها همیشه به مالک درخواست‌کننده محدود می‌شوند
 (دادهٔ کاربر دیگر → `404`). مبالغ با `DecimalField(max_digits=12, decimal_places=0)` ذخیره
@@ -359,10 +399,11 @@ eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (د
 - **فایل‌های مرجع**: پوشهٔ `HTML/HTML` و آرشیوهای `.rar` دست‌نخورده‌اند.
 - **`tools/migrate_templates.py`**: ابزار یک‌بارهٔ انتقال HTML به قالب. پس از این فاز
   قالب‌ها را دستی ویرایش کنید؛ اجرای دوبارهٔ این ابزار ویرایش‌های دستی را بازنویسی می‌کند.
-- **دامنهٔ فاز جاری (فاز ۴ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
-  (اعتبارسنجی initData ایتا)، کانال و **فرصت همکاری**
-  (`collaboration.Opportunity`) پیاده شده‌اند. مدل‌های `ContentGeneration`،
-  `CollaborationRequest` و `Notification` به فازهای بعد موکول شده‌اند؛ پرداخت،
+- **دامنهٔ فاز جاری (فاز ۵ سند)**: فروش (محصول/سفارش)، اشتراک، هویت کاربر
+  (اعتبارسنجی initData ایتا)، کانال، **فرصت همکاری**
+  (`collaboration.Opportunity`) و **درخواست همکاری**
+  (`collaboration.CollaborationRequest`) پیاده شده‌اند. مدل‌های
+  `ContentGeneration` و `Notification` به فازهای بعد موکول شده‌اند؛ پرداخت،
   اتصال واقعی ایتا، پیام خوش‌آمدگویی و AI واقعی پیاده نشده‌اند.
   (سند فازبندی نام `CollaborationOpportunity` را به کار می‌برد؛ در کد این مدل
   `collaboration.Opportunity` نام گرفته است.)

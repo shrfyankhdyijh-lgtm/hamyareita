@@ -362,6 +362,7 @@ class ProjectHygieneTests(SimpleTestCase):
         فاز ۲ سند: `sales.Product`، `sales.Order`، `subscriptions.Plan`، `subscriptions.Subscription`.
         فاز ۳ سند: `core.Profile`، `core.UsedInitData`، `core.Channel`.
         فاز ۴ سند: `collaboration.Opportunity`.
+        فاز ۵ سند: `collaboration.CollaborationRequest` (اعلان‌ها فاز ۶ است).
         مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز نباید
         وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
 
@@ -375,6 +376,7 @@ class ProjectHygieneTests(SimpleTestCase):
             ("core", "UsedInitData"),
             ("core", "Channel"),
             ("collaboration", "Opportunity"),
+            ("collaboration", "CollaborationRequest"),
             ("sales", "Product"),
             ("sales", "Order"),
             ("subscriptions", "Plan"),
@@ -418,6 +420,21 @@ class ProjectHygieneTests(SimpleTestCase):
                 if path.name.startswith("test"):
                     continue
                 if pattern.search(path.read_text(encoding="utf-8")):
+                    offenders.append(str(path.relative_to(BASE_DIR)))
+        self.assertEqual(offenders, [])
+
+    def test_ui_is_not_wired_to_the_api_in_these_phases(self):
+        """
+        قالب‌ها و فایل‌های static در فازهای بک‌اند دست‌نخورده می‌مانند؛ اتصال UI
+        به API کار فاز ۷ است. پس تا آن زمان هیچ ارجاعی به `/api/v1/` نباید در
+        `templates/` و `static/` باشد (این تست در فاز ۷ آگاهانه به‌روز می‌شود).
+        """
+        offenders = []
+        for root in ("templates", "static"):
+            for path in (BASE_DIR / root).rglob("*"):
+                if not path.is_file():
+                    continue
+                if "/api/v1/" in path.read_text(encoding="utf-8", errors="ignore"):
                     offenders.append(str(path.relative_to(BASE_DIR)))
         self.assertEqual(offenders, [])
 

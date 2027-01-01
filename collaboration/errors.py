@@ -26,12 +26,20 @@ def invalid_status_transition(current_label: str, target_label: str) -> ApiError
     )
 
 
-def invalid_status_filter() -> ApiError:
-    """فیلتر `status` در فهرست عمومی فقط می‌تواند `published` باشد."""
+def invalid_status_filter(
+    message: str = "در فهرست عمومی فقط فرصت‌های «منتشرشده» قابل مشاهده‌اند.",
+    field_message: str = "مقدار مجاز در فهرست عمومی فقط published است.",
+) -> ApiError:
+    """
+    فیلتر `status` نامعتبر است.
+
+    پیش‌فرض پیام برای فهرست عمومی فرصت‌ها است؛ فهرست‌های درخواست همکاری پیام
+    خودشان را پاس می‌دهند (همان کد، پیام مناسب‌تر).
+    """
     return ApiError(
         code="invalid_status_filter",
-        message="در فهرست عمومی فقط فرصت‌های «منتشرشده» قابل مشاهده‌اند.",
-        fields={"status": ["مقدار مجاز در فهرست عمومی فقط published است."]},
+        message=message,
+        fields={"status": [field_message]},
         status_code=status.HTTP_400_BAD_REQUEST,
     )
 
@@ -63,4 +71,38 @@ def invalid_page() -> ApiError:
         message="شمارهٔ صفحه یا اندازهٔ صفحه نامعتبر است.",
         fields={"page": ["page باید عدد صحیح مثبت و page_size حداکثر ۱۰۰ باشد."]},
         status_code=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+# ------------------------------------------------------- درخواست همکاری (فاز ۵)
+def cannot_request_own_opportunity() -> ApiError:
+    """کاربر برای فرصت خودش درخواست همکاری نمی‌تواند ثبت کند."""
+    return ApiError(
+        code="cannot_request_own_opportunity",
+        message="نمی‌توانید برای فرصت همکاری خودتان درخواست بفرستید.",
+        status_code=status.HTTP_400_BAD_REQUEST,
+    )
+
+
+def duplicate_active_request() -> ApiError:
+    """
+    درخواست «در انتظار پاسخ» برای همین فرصت و همین کاربر وجود دارد.
+
+    کد ۴۰۹ (Conflict) انتخاب شد، نه ۴۰۰؛ چون درخواست از نظر ساختاری درست است و
+    فقط با وضعیت فعلی منابع تعارض دارد. این پاسخ در مسیر «برخورد هم‌زمان»
+    (IntegrityError قید یکتایی) هم برگردانده می‌شود، نه ۵۰۰.
+    """
+    return ApiError(
+        code="duplicate_active_request",
+        message="شما یک درخواست در انتظار پاسخ برای این فرصت دارید.",
+        status_code=status.HTTP_409_CONFLICT,
+    )
+
+
+def opportunity_not_available_for_request() -> ApiError:
+    """فرصت ناموجود یا منتشرنشده؛ وجود رکورد افشا نمی‌شود (۴۰۴)."""
+    return ApiError(
+        code="not_found",
+        message="فرصت همکاری موردنظر یافت نشد.",
+        status_code=status.HTTP_404_NOT_FOUND,
     )
