@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>مدیریت فروش | همیار کانال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-border: #F5A623;
+      --primary-tint: rgba(255, 107, 0, 0.09);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --bg-hero-start: #FFF2E0;
+      --bg-card: #FFFFFF;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --shadow-active: 0 6px 16px rgba(255, 107, 0, 0.28);
+      --header-height: 68px;
+      --radius-lg: 24px;
+      --radius-md: 20px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a, button, input, select, textarea {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* هدر مشترک استخراج‌شده از index.html */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-profile {
+      width: 55px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid #FF6B0000;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .header-profile:active {
+      transform: scale(0.94);
+    }
+
+    .header-profile img {
+      width: 120%;
+      height: 120%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* محتوای اصلی بدون فضای خالی Bottom Nav */
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 28px;
+      background: linear-gradient(180deg, var(--bg-hero-start) 0%, #FFFFFF 18%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .page-intro {
+      text-align: right;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* نوار تب دو‌بخشی */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: #F3F4F6;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-tab {
+      height: 46px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .seg-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-active);
+    }
+
+    .seg-tab img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view-panel.active {
+      display: flex;
+    }
+
+    /* دکمه برجسته */
+    .primary-cta {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow-active);
+    }
+
+    .primary-cta:active {
+      transform: scale(0.985);
+    }
+
+    /* ۴ کارت آماری */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid #F1F2F4;
+      border-radius: 18px;
+      padding: 5px 4px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      text-align: center;
+    }
+
+    .stat-card img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* جست‌وجو و فیلتر */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 0 14px;
+      height: 44px;
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.03);
+    }
+
+    .search-box img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      margin-left: 8px;
+      opacity: 0.7;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      outline: none;
+      text-align: right;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border-light);
+      background: #FFFFFF;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* کارت‌های لیست */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid #F1F2F4;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px 4px;
+    }
+
+    .section-head h2 {
+      font-size: 15.5px;
+      font-weight: 900;
+    }
+
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid #F3F4F6;
+      border-radius: 16px;
+      background: #FAFAFA;
+      cursor: pointer;
+    }
+
+    .order-main {
+      text-align: right;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .order-customer {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .order-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .order-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .order-price {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .status-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .st-new { background: #E0F2FE; color: #0369A1; }
+    .st-pending { background: #FEF3C7; color: #B45309; }
+    .st-done { background: #DCFCE7; color: #15803D; }
+    .st-cancel { background: #FEE2E2; color: #B91C1C; }
+
+    .chevron-img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+      transform: scaleX(1);
+      flex-shrink: 0;
+    }
+
+    /* کارت مدیریت مشتریان */
+    .customers-trigger {
+      background: #FFFFFF;
+      border: 1px solid #F1F2F4;
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .customers-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .customers-trigger-left img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    /* ردیف محصول */
+    .product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid #F3F4F6;
+      border-radius: 16px;
+      background: #FFFFFF;
+    }
+
+    .product-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: #FFF4E6;
+      border: 1px solid #FFEDD5;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      text-align: right;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .product-price {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .stock-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .stock-ok { background: #DCFCE7; color: #15803D; }
+    .stock-low { background: #FEF3C7; color: #B45309; }
+    .stock-off { background: #F3F4F6; color: #6B7280; }
+
+    .product-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      border: 1px solid var(--border-light);
+      background: #FFF7ED;
+      border-radius: 10px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .icon-action-btn img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    /* وضعیت خالی */
+    .empty-box {
+      padding: 20px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-box img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .empty-title {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .empty-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* مودال‌ها */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.52);
+      z-index: 300;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: right;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      background: #FFFFFF;
+    }
+
+    .calc-box {
+      background: #FFF7ED;
+      border: 1px solid #FFEDD5;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-save {
+      flex: 1;
+      height: 42px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid #D1D5DB;
+      border-radius: 12px;
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 500;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- هدر مشترک استخراج‌شده از index.html -->
+    <header class="app-header">
+      <a href="index.html" class="header-brand" aria-label="همیار کانال">
+        <img
+          src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/brand_logo.jpeg"
+          alt="لوگوی همیار کانال"
+          class="brand-logo"
+        >
+        <div class="brand-text">
+          <span class="brand-title">مدیریت فروش</span>
+          <span class="brand-subtitle">دستیار هوشمند فروش و مدیریت کانال‌های ایتا</span>
+        </div>
+      </a>
+
+      <a href="profile.html" class="header-profile" aria-label="پروفایل کاربری">
+        <img
+          src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/02_avatar_placeholder.png"
+          alt="پروفایل"
+        >
+      </a>
+    </header>
+
+    <main class="main-content">
+      <div class="page-intro">
+        <h1 class="page-title">مدیریت فروش</h1>
+        <p class="page-subtitle">ثبت و پیگیری سفارش‌ها، مدیریت محصولات و مشتریان کانال ایتا</p>
+      </div>
+
+      <!-- نوار تب دو‌بخشی -->
+      <div class="segmented-tabs" role="tablist">
+        <button type="button" class="seg-tab active" id="tabOrders" data-tab="orders" role="tab" aria-selected="true">
+          <img id="tabOrdersIcon" src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/03_tab_cart_white.png" alt="">
+          <span>سفارش‌ها</span>
+        </button>
+        <button type="button" class="seg-tab" id="tabProducts" data-tab="products" role="tab" aria-selected="false">
+          <img id="tabProductsIcon" src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/04_tab_box_dark.png" alt="">
+          <span>محصولات</span>
+        </button>
+      </div>
+
+      <!-- نمای اول: سفارش‌ها -->
+      <section class="view-panel active" id="panelOrders">
+        <button type="button" class="primary-cta" id="openNewOrderBtn">+ ثبت سفارش جدید</button>
+
+        <div class="stats-grid" id="orderStatsGrid"></div>
+
+        <div class="search-box">
+          <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/09_search_icon.png" alt="">
+          <input type="search" id="orderSearchInput" placeholder="جست‌وجوی مشتری، محصول یا شماره سفارش">
+        </div>
+
+        <div class="filter-pills" id="orderFilterPills">
+          <button type="button" class="filter-pill active" data-status="all">همه</button>
+          <button type="button" class="filter-pill" data-status="جدید">جدید</button>
+          <button type="button" class="filter-pill" data-status="در حال پیگیری">در حال پیگیری</button>
+          <button type="button" class="filter-pill" data-status="تکمیل‌شده">تکمیل‌شده</button>
+          <button type="button" class="filter-pill" data-status="لغوشده">لغوشده</button>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <h2>فهرست سفارش‌ها</h2>
+            <span id="ordersCountBadge" style="font-size:11.5px;color:#4B5563;font-weight:700;"></span>
+          </div>
+          <div id="ordersList"></div>
+        </div>
+
+        <button type="button" class="customers-trigger" id="openCustomersBtn">
+          <span class="customers-trigger-left">
+            <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/11_customers_group_icon.png" alt="">
+            <span>مدیریت مشتریان</span>
+          </span>
+          <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/10_chevron_orange.png" alt="" class="chevron-img">
+        </button>
+      </section>
+
+      <!-- نمای دوم: محصولات -->
+      <section class="view-panel" id="panelProducts">
+        <div class="section-head">
+          <h2>مدیریت محصولات</h2>
+          <button type="button" class="primary-cta" id="openNewProductBtn" style="width:auto;height:40px;padding:0 16px;font-size:13px;">+ افزودن محصول جدید</button>
+        </div>
+
+        <div class="search-box">
+          <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/09_search_icon.png" alt="">
+          <input type="search" id="productSearchInput" placeholder="جست‌وجوی نام محصول">
+        </div>
+
+        <div class="section-card" id="productsList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- مودال ثبت/ویرایش سفارش -->
+  <div class="modal-backdrop" id="orderModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 id="orderModalTitle" style="font-size:16px;font-weight:900;margin-bottom:12px;">ثبت سفارش جدید</h2>
+      <form id="orderForm">
+        <input type="hidden" id="orderId">
+        <div class="form-group">
+          <label for="orderCustomer">نام مشتری *</label>
+          <input type="text" id="orderCustomer" required placeholder="مثال: مریم احمدی">
+        </div>
+        <div class="form-group">
+          <label for="orderPhone">شماره تماس</label>
+          <input type="tel" id="orderPhone" placeholder="09120000000">
+        </div>
+        <div class="form-group">
+          <label for="orderProductSelect">انتخاب محصول فعال (یا ثبت دستی)</label>
+          <select id="orderProductSelect"></select>
+        </div>
+        <div class="form-group">
+          <label for="orderProductName">نام محصول یا خدمت *</label>
+          <input type="text" id="orderProductName" required placeholder="نام محصول یا خدمت">
+        </div>
+        <div class="form-group">
+          <label for="orderUnitPrice">قیمت واحد (تومان) *</label>
+          <input type="number" id="orderUnitPrice" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="orderQty">تعداد *</label>
+          <input type="number" id="orderQty" min="1" value="1" required>
+        </div>
+        <div class="calc-box">
+          <span>مبلغ کل سفارش:</span>
+          <span id="orderTotalPreview">۰ تومان</span>
+        </div>
+        <div class="form-group">
+          <label for="orderStatus">وضعیت سفارش</label>
+          <select id="orderStatus">
+            <option value="جدید">جدید</option>
+            <option value="در حال پیگیری">در حال پیگیری</option>
+            <option value="تکمیل‌شده">تکمیل‌شده</option>
+            <option value="لغوشده">لغوشده</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="orderDesc">توضیحات</label>
+          <textarea id="orderDesc" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="closeOrderModal">انصراف</button>
+          <button type="submit" class="btn-save">ذخیره سفارش</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال جزئیات سفارش -->
+  <div class="modal-backdrop" id="orderDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="orderDetailContent"></div>
+  </div>
+
+  <!-- مودال ثبت/ویرایش محصول -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 id="productModalTitle" style="font-size:16px;font-weight:900;margin-bottom:12px;">افزودن محصول جدید</h2>
+      <form id="productForm">
+        <input type="hidden" id="productId">
+        <div class="form-group">
+          <label for="productName">نام محصول *</label>
+          <input type="text" id="productName" required>
+        </div>
+        <div class="form-group">
+          <label for="productPrice">قیمت فروش (تومان) *</label>
+          <input type="number" id="productPrice" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="productStock">موجودی (اختیاری)</label>
+          <input type="number" id="productStock" min="0" placeholder="مثلاً ۱۰">
+        </div>
+        <div class="form-group">
+          <label for="productImage">آدرس تصویر محصول (اختیاری)</label>
+          <input type="url" id="productImage" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label for="productDesc">توضیحات (اختیاری)</label>
+          <textarea id="productDesc" rows="2"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="closeProductModal">انصراف</button>
+          <button type="submit" class="btn-save">ذخیره محصول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مودال مشتریان -->
+  <div class="modal-backdrop" id="customersModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 style="font-size:16px;font-weight:900;margin-bottom:10px;">مدیریت مشتریان</h2>
+      <div id="customersList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-save" id="closeCustomersModal">بستن</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const ORDERS_KEY = 'eitaa_orders';
+      const PRODUCTS_KEY = 'eitaa_products';
+      const USER_KEY = 'eitaa_user';
+
+      const DEFAULT_THUMBS = [
+        'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/13_product_mug_thumb.png',
+        'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/15_product_notebook_thumb.png'
+      ];
+
+      let activeStatusFilter = 'all';
+      let orderSearchQuery = '';
+      let productSearchQuery = '';
+
+      const toastEl = document.getElementById('toast');
+      const orderModal = document.getElementById('orderModal');
+      const orderDetailModal = document.getElementById('orderDetailModal');
+      const productModal = document.getElementById('productModal');
+      const customersModal = document.getElementById('customersModal');
+
+      function toFaDigits(v) {
+        return String(v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function formatPrice(v) {
+        return toFaDigits(Number(v || 0).toLocaleString('en-US')) + ' تومان';
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function readList(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function writeList(key, list) {
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+
+      function switchTab(tabName) {
+        const isProducts = tabName === 'products';
+        document.getElementById('tabOrders').classList.toggle('active', !isProducts);
+        document.getElementById('tabProducts').classList.toggle('active', isProducts);
+        document.getElementById('tabOrders').setAttribute('aria-selected', String(!isProducts));
+        document.getElementById('tabProducts').setAttribute('aria-selected', String(isProducts));
+
+        document.getElementById('panelOrders').classList.toggle('active', !isProducts);
+        document.getElementById('panelProducts').classList.toggle('active', isProducts);
+
+        document.getElementById('tabOrdersIcon').src = isProducts
+          ? 'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/03_tab_cart_white.png'
+          : 'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/03_tab_cart_white.png';
+
+        document.getElementById('tabProductsIcon').src = isProducts
+          ? 'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/04_tab_box_dark.png'
+          : 'https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/04_tab_box_dark.png';
+      }
+
+      function statusClass(status) {
+        if (status === 'تکمیل‌شده' || status === 'تکمیل شده') return 'st-done';
+        if (status === 'لغوشده' || status === 'لغو شده') return 'st-cancel';
+        if (status === 'در حال پیگیری') return 'st-pending';
+        return 'st-new';
+      }
+
+      function renderOrders() {
+        const orders = readList(ORDERS_KEY);
+        const totalCount = orders.length;
+        const newCount = orders.filter(o => o.status === 'جدید').length;
+        const pendingCount = orders.filter(o => o.status === 'در حال پیگیری').length;
+        const doneCount = orders.filter(o => o.status === 'تکمیل‌شده' || o.status === 'تکمیل شده').length;
+
+        document.getElementById('orderStatsGrid').innerHTML = `
+          <div class="stat-card">
+            <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/05_stat_cart_orange.png" alt="">
+            <span class="stat-val">${toFaDigits(totalCount)}</span>
+            <span class="stat-lbl">کل سفارش‌ها</span>
+          </div>
+          <div class="stat-card">
+            <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/07_stat_clock_orange.png" alt="">
+            <span class="stat-val">${toFaDigits(newCount)}</span>
+            <span class="stat-lbl">سفارش‌های جدید</span>
+          </div>
+          <div class="stat-card">
+            <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/08_stat_cancel_red.png" alt="">
+            <span class="stat-val">${toFaDigits(pendingCount)}</span>
+            <span class="stat-lbl">در انتظار پیگیری</span>
+          </div>
+          <div class="stat-card">
+            <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/06_stat_check_green.png" alt="">
+            <span class="stat-val">${toFaDigits(doneCount)}</span>
+            <span class="stat-lbl">تکمیل‌شده</span>
+          </div>
+        `;
+
+        const q = orderSearchQuery.trim().toLowerCase();
+        const filtered = orders.filter(o => {
+          const matchStatus = activeStatusFilter === 'all' || o.status === activeStatusFilter;
+          const matchQuery = !q ||
+            String(o.customerName || '').toLowerCase().includes(q) ||
+            String(o.productName || '').toLowerCase().includes(q) ||
+            String(o.id || '').toLowerCase().includes(q);
+          return matchStatus && matchQuery;
+        });
+
+        document.getElementById('ordersCountBadge').textContent = `${toFaDigits(filtered.length)} مورد`;
+
+        const listEl = document.getElementById('ordersList');
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/22_new_order_button_empty.png" alt="">
+              <div class="empty-title">سفارشی یافت نشد.</div>
+              <div class="empty-desc">با دکمه «ثبت سفارش جدید» اولین سفارش خود را ثبت کنید.</div>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(o => {
+          const total = o.totalPrice ?? (Number(o.quantity || 1) * Number(o.unitPrice || 0));
+          return `
+            <div class="order-row" data-order-detail="${o.id}">
+              <div class="order-main">
+                <div class="order-customer">${o.customerName || 'مشتری'}</div>
+                <div class="order-meta">${o.productName || 'محصول'} · ${toFaDigits(o.orderDate || '')}</div>
+              </div>
+              <div class="order-side">
+                <span class="order-price">${formatPrice(total)}</span>
+                <span class="status-badge ${statusClass(o.status)}">${o.status || 'جدید'}</span>
+              </div>
+              <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/10_chevron_orange.png" alt="" class="chevron-img">
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-order-detail]').forEach(row => {
+          row.addEventListener('click', () => openOrderDetail(row.dataset.orderDetail));
+        });
+      }
+
+      function renderProducts() {
+        const products = readList(PRODUCTS_KEY);
+        const q = productSearchQuery.trim().toLowerCase();
+        const filtered = products.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
+
+        const listEl = document.getElementById('productsList');
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/23_add_product_button_empty.png" alt="">
+              <div class="empty-title">هنوز محصولی ثبت نشده است.</div>
+              <div class="empty-desc">برای شروع فروش، اولین محصول کانال خود را اضافه کنید.</div>
+              <button type="button" class="primary-cta" id="emptyAddProductBtn" style="width:auto;height:40px;padding:0 18px;font-size:13px;">افزودن اولین محصول</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyAddProductBtn');
+          if (btn) btn.addEventListener('click', () => openProductModal());
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((p, idx) => {
+          const isActive = p.active !== false;
+          const stockNum = p.stock === '' || p.stock === undefined || p.stock === null ? null : Number(p.stock);
+          let stockBadge = `<span class="stock-tag stock-ok">فعال</span>`;
+          if (!isActive) stockBadge = `<span class="stock-tag stock-off">غیرفعال</span>`;
+          else if (stockNum !== null && stockNum <= 3) stockBadge = `<span class="stock-tag stock-low">موجودی محدود (${toFaDigits(stockNum)})</span>`;
+          else if (stockNum !== null) stockBadge = `<span class="stock-tag stock-ok">موجود (${toFaDigits(stockNum)})</span>`;
+
+          const imgSrc = p.image || DEFAULT_THUMBS[idx % DEFAULT_THUMBS.length];
+          return `
+            <div class="product-row">
+              <img src="${imgSrc}" alt="${p.name}" class="product-thumb">
+              <div class="product-info">
+                <div class="product-name">${p.name}</div>
+                <div class="product-price">${formatPrice(p.price)}</div>
+                ${stockBadge}
+              </div>
+              <div class="product-actions">
+                <button type="button" class="icon-action-btn" data-edit-product="${p.id}">
+                  <img src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/مدریت%20فروش/14_edit_pencil_1.png" alt="">
+                  <span>ویرایش</span>
+                </button>
+                <button type="button" class="icon-action-btn" data-toggle-product="${p.id}">
+                  <span>${isActive ? 'غیرفعال‌سازی' : 'فعال‌سازی'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-product]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const prod = readList(PRODUCTS_KEY).find(x => String(x.id) === String(btn.dataset.editProduct));
+            if (prod) openProductModal(prod);
+          });
+        });
+
+        listEl.querySelectorAll('[data-toggle-product]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const list = readList(PRODUCTS_KEY);
+            const target = list.find(x => String(x.id) === String(btn.dataset.toggleProduct));
+            if (!target) return;
+            target.active = target.active === false ? true : false;
+            writeList(PRODUCTS_KEY, list);
+            renderProducts();
+            showToast(target.active ? 'محصول فعال شد.' : 'محصول غیرفعال شد؛ سوابق سفارش‌ها حفظ شدند.');
+          });
+        });
+      }
+
+      function populateActiveProductsSelect(selectedId) {
+        const select = document.getElementById('orderProductSelect');
+        const activeProducts = readList(PRODUCTS_KEY).filter(p => p.active !== false);
+        select.innerHTML = `<option value="">-- ثبت دستی (بدون انتخاب محصول) --</option>` +
+          activeProducts.map(p => `<option value="${p.id}" data-name="${p.name}" data-price="${p.price}">${p.name} (${formatPrice(p.price)})</option>`).join('');
+        if (selectedId) select.value = String(selectedId);
+      }
+
+      function updateOrderTotalPreview() {
+        const unit = Number(document.getElementById('orderUnitPrice').value || 0);
+        const qty = Math.max(1, Number(document.getElementById('orderQty').value || 1));
+        document.getElementById('orderTotalPreview').textContent = formatPrice(unit * qty);
+      }
+
+      function openOrderModal(order) {
+        const isEdit = Boolean(order);
+        document.getElementById('orderModalTitle').textContent = isEdit ? 'ویرایش سفارش' : 'ثبت سفارش جدید';
+        document.getElementById('orderId').value = isEdit ? order.id : '';
+        document.getElementById('orderCustomer').value = isEdit ? order.customerName : '';
+        document.getElementById('orderPhone').value = isEdit ? (order.phone || '') : '';
+        populateActiveProductsSelect(isEdit ? order.productId : '');
+        document.getElementById('orderProductName').value = isEdit ? order.productName : '';
+        document.getElementById('orderUnitPrice').value = isEdit ? order.unitPrice : '';
+        document.getElementById('orderQty').value = isEdit ? (order.quantity || 1) : 1;
+        document.getElementById('orderStatus').value = isEdit ? (order.status || 'جدید') : 'جدید';
+        document.getElementById('orderDesc').value = isEdit ? (order.description || '') : '';
+        updateOrderTotalPreview();
+        orderModal.classList.add('open');
+      }
+
+      function openOrderDetail(orderId) {
+        const orders = readList(ORDERS_KEY);
+        const o = orders.find(x => String(x.id) === String(orderId));
+        if (!o) return;
+        const total = o.totalPrice ?? (Number(o.quantity || 1) * Number(o.unitPrice || 0));
+
+        document.getElementById('orderDetailContent').innerHTML = `
+          <h2 style="font-size:16px;font-weight:900;margin-bottom:10px;">جزئیات سفارش</h2>
+          <p style="font-size:13px;line-height:1.9;">
+            <strong>مشتری:</strong> ${o.customerName}<br>
+            <strong>تلفن:</strong> ${toFaDigits(o.phone || '—')}<br>
+            <strong>محصول:</strong> ${o.productName}<br>
+            <strong>تعداد × قیمت واحد:</strong> ${toFaDigits(o.quantity || 1)} × ${formatPrice(o.unitPrice)}<br>
+            <strong>مبلغ کل:</strong> ${formatPrice(total)}<br>
+            <strong>تاریخ ثبت:</strong> ${toFaDigits(o.orderDate || '—')}<br>
+            <strong>توضیحات:</strong> ${o.description || '—'}
+          </p>
+          <div class="form-group" style="margin-top:10px;">
+            <label for="detailStatusSelect">تغییر سریع وضعیت</label>
+            <select id="detailStatusSelect">
+              <option value="جدید" ${o.status === 'جدید' ? 'selected' : ''}>جدید</option>
+              <option value="در حال پیگیری" ${o.status === 'در حال پیگیری' ? 'selected' : ''}>در حال پیگیری</option>
+              <option value="تکمیل‌شده" ${o.status === 'تکمیل‌شده' ? 'selected' : ''}>تکمیل‌شده</option>
+              <option value="لغوشده" ${o.status === 'لغوشده' ? 'selected' : ''}>لغوشده</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" id="closeDetailBtn">بستن</button>
+            <button type="button" class="btn-cancel" id="editFromDetailBtn">ویرایش</button>
+            <button type="button" class="btn-save" id="saveStatusBtn">ذخیره وضعیت</button>
+          </div>
+        `;
+
+        orderDetailModal.classList.add('open');
+
+        document.getElementById('closeDetailBtn').addEventListener('click', () => orderDetailModal.classList.remove('open'));
+        document.getElementById('editFromDetailBtn').addEventListener('click', () => {
+          orderDetailModal.classList.remove('open');
+          openOrderModal(o);
+        });
+        document.getElementById('saveStatusBtn').addEventListener('click', () => {
+          const nextStatus = document.getElementById('detailStatusSelect').value;
+          const list = readList(ORDERS_KEY);
+          const target = list.find(x => String(x.id) === String(o.id));
+          if (!target) return;
+          target.status = nextStatus;
+          if (nextStatus === 'تکمیل‌شده' && !target.completedAt) {
+            target.completedAt = new Date().toISOString();
+          }
+          writeList(ORDERS_KEY, list);
+          orderDetailModal.classList.remove('open');
+          renderOrders();
+          showToast('وضعیت سفارش به‌روزرسانی شد.');
+        });
+      }
+
+      function openProductModal(product) {
+        const isEdit = Boolean(product);
+        document.getElementById('productModalTitle').textContent = isEdit ? 'ویرایش محصول' : 'افزودن محصول جدید';
+        document.getElementById('productId').value = isEdit ? product.id : '';
+        document.getElementById('productName').value = isEdit ? product.name : '';
+        document.getElementById('productPrice').value = isEdit ? product.price : '';
+        document.getElementById('productStock').value = isEdit && product.stock !== undefined ? product.stock : '';
+        document.getElementById('productImage').value = isEdit ? (product.image || '') : '';
+        document.getElementById('productDesc').value = isEdit ? (product.description || '') : '';
+        productModal.classList.add('open');
+      }
+
+      function openCustomersModal() {
+        const orders = readList(ORDERS_KEY);
+        const map = new Map();
+        orders.forEach(o => {
+          const name = (o.customerName || 'مشتری').trim();
+          const cur = map.get(name) || { name, phone: o.phone || '—', count: 0, total: 0 };
+          cur.count += 1;
+          cur.total += Number(o.totalPrice ?? (Number(o.quantity || 1) * Number(o.unitPrice || 0)));
+          if (o.phone) cur.phone = o.phone;
+          map.set(name, cur);
+        });
+
+        const list = Array.from(map.values());
+        document.getElementById('customersList').innerHTML = list.length
+          ? list.map(c => `
+              <div class="order-row" style="cursor:default;margin-bottom:8px;">
+                <div class="order-main">
+                  <div class="order-customer">${c.name}</div>
+                  <div class="order-meta">${toFaDigits(c.phone)} · ${toFaDigits(c.count)} سفارش</div>
+                </div>
+                <div class="order-price">${formatPrice(c.total)}</div>
+              </div>
+            `).join('')
+          : `<div class="empty-desc">هنوز مشتری‌ای ثبت نشده است.</div>`;
+
+        customersModal.classList.add('open');
+      }
+
+      // رویدادها
+      document.getElementById('tabOrders').addEventListener('click', () => switchTab('orders'));
+      document.getElementById('tabProducts').addEventListener('click', () => switchTab('products'));
+
+      document.getElementById('openNewOrderBtn').addEventListener('click', () => openOrderModal(null));
+      document.getElementById('closeOrderModal').addEventListener('click', () => orderModal.classList.remove('open'));
+
+      document.getElementById('orderProductSelect').addEventListener('change', (e) => {
+        const opt = e.target.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        document.getElementById('orderProductName').value = opt.dataset.name || '';
+        document.getElementById('orderUnitPrice').value = opt.dataset.price || '';
+        updateOrderTotalPreview();
+      });
+
+      document.getElementById('orderUnitPrice').addEventListener('input', updateOrderTotalPreview);
+      document.getElementById('orderQty').addEventListener('input', updateOrderTotalPreview);
+
+      document.getElementById('orderForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const list = readList(ORDERS_KEY);
+        const existingId = document.getElementById('orderId').value;
+        const unitPrice = Math.max(0, Number(document.getElementById('orderUnitPrice').value || 0));
+        const quantity = Math.max(1, Number(document.getElementById('orderQty').value || 1));
+        const status = document.getElementById('orderStatus').value;
+        const selectedProdId = document.getElementById('orderProductSelect').value;
+
+        if (existingId) {
+          const target = list.find(x => String(x.id) === String(existingId));
+          if (target) {
+            target.customerName = document.getElementById('orderCustomer').value.trim();
+            target.phone = document.getElementById('orderPhone').value.trim();
+            target.productId = selectedProdId || '';
+            target.productName = document.getElementById('orderProductName').value.trim();
+            target.unitPrice = unitPrice;
+            target.quantity = quantity;
+            target.totalPrice = unitPrice * quantity;
+            target.status = status;
+            target.description = document.getElementById('orderDesc').value.trim();
+            if (status === 'تکمیل‌شده' && !target.completedAt) target.completedAt = new Date().toISOString();
+          }
+        } else {
+          const nowIso = new Date().toISOString();
+          list.unshift({
+            id: 'ORD-' + Date.now(),
+            customerName: document.getElementById('orderCustomer').value.trim(),
+            phone: document.getElementById('orderPhone').value.trim(),
+            productId: selectedProdId || '',
+            productName: document.getElementById('orderProductName').value.trim(),
+            quantity,
+            unitPrice,
+            totalPrice: unitPrice * quantity,
+            orderDate: new Date().toLocaleDateString('fa-IR'),
+            status,
+            description: document.getElementById('orderDesc').value.trim(),
+            completedAt: status === 'تکمیل‌شده' ? nowIso : ''
+          });
+        }
+
+        writeList(ORDERS_KEY, list);
+        orderModal.classList.remove('open');
+        renderOrders();
+        showToast('سفارش ذخیره شد.');
+      });
+
+      document.getElementById('orderSearchInput').addEventListener('input', (e) => {
+        orderSearchQuery = e.target.value;
+        renderOrders();
+      });
+
+      document.querySelectorAll('#orderFilterPills .filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#orderFilterPills .filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeStatusFilter = btn.dataset.status;
+          renderOrders();
+        });
+      });
+
+      document.getElementById('openNewProductBtn').addEventListener('click', () => openProductModal(null));
+      document.getElementById('closeProductModal').addEventListener('click', () => productModal.classList.remove('open'));
+
+      document.getElementById('productForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const list = readList(PRODUCTS_KEY);
+        const existingId = document.getElementById('productId').value;
+        const name = document.getElementById('productName').value.trim();
+        const price = Math.max(0, Number(document.getElementById('productPrice').value || 0));
+        const stockRaw = document.getElementById('productStock').value;
+        const stock = stockRaw === '' ? '' : Math.max(0, Number(stockRaw));
+        const image = document.getElementById('productImage').value.trim();
+        const description = document.getElementById('productDesc').value.trim();
+
+        if (existingId) {
+          const target = list.find(x => String(x.id) === String(existingId));
+          if (target) {
+            target.name = name;
+            target.price = price;
+            target.stock = stock;
+            target.image = image;
+            target.description = description;
+          }
+        } else {
+          list.unshift({
+            id: 'PRD-' + Date.now(),
+            name,
+            price,
+            description,
+            stock,
+            image,
+            active: true,
+            createdAt: new Date().toISOString()
+          });
+        }
+
+        writeList(PRODUCTS_KEY, list);
+        productModal.classList.remove('open');
+        renderProducts();
+        showToast('محصول ذخیره شد.');
+      });
+
+      document.getElementById('productSearchInput').addEventListener('input', (e) => {
+        productSearchQuery = e.target.value;
+        renderProducts();
+      });
+
+      document.getElementById('openCustomersBtn').addEventListener('click', openCustomersModal);
+      document.getElementById('closeCustomersModal').addEventListener('click', () => customersModal.classList.remove('open'));
+
+      // بررسی پارامتر view=products از صفحه تحلیل و رشد
+      const viewParam = new URLSearchParams(window.location.search).get('view');
+      if (viewParam === 'products') {
+        switchTab('products');
+      }
+
+      // اطمینان از وجود کلید کاربر بدون بازنویسی اطلاعات قبلی
+      if (!localStorage.getItem(USER_KEY)) {
+        localStorage.setItem(USER_KEY, JSON.stringify({ name: 'کاربر عزیز', phone: '09121234567', isLoggedIn: true }));
+      }
+
+      renderOrders();
+      renderProducts();
+    })();
+  </script>
+</body>
+</html>

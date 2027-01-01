@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>همیار کانال | دستیار فروش و مدیریت کانال‌های ایتا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-border: #F5A623;
+      --primary-tint: rgba(255, 107, 0, 0.09);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --bg-hero-start: #FFF2E0;
+      --bg-card: #FFFFFF;
+      --bg-featured-start: #FFF6E9;
+      --bg-featured-end: #FFEBCD;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --shadow-nav: 0 10px 30px rgba(17, 24, 39, 0.09);
+      --shadow-active: 0 6px 16px rgba(255, 107, 0, 0.28);
+      --header-height: 68px;
+      --nav-height: 76px;
+      --radius-lg: 24px;
+      --radius-md: 20px;
+      --radius-nav: 32px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* کانتینر اصلی اپلیکیشن */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===========================
+       هدر مشترک (Shared Header)
+    =========================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-profile {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid #FF6B0000;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .header-profile:active {
+      transform: scale(0.94);
+    }
+
+    .header-profile img {
+      width: 120%;
+      height: 120%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ===========================
+       محتوای اصلی صفحه خانه
+    =========================== */
+    .main-content {
+      flex: 1;
+      padding-bottom: calc(var(--nav-height) + 32px);
+      background: linear-gradient(180deg, var(--bg-hero-start) 0%, #FFFFFF 28%, #FFFFFF 100%);
+    }
+
+    /* بخش معرفی (Hero) */
+    .hero-section {
+      position: relative;
+      padding: 26px 18px 18px;
+      text-align: center;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .hero-lines-decor {
+      position: absolute;
+      top: -16px;
+      right: -22px;
+      width: 30px;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 6.2vw, 27px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.35;
+      letter-spacing: -0.3px;
+    }
+
+    .hero-underline-decor {
+      display: block;
+      width: 148px;
+      height: auto;
+      margin: 2px auto 0;
+      transform: translateX(-18px);
+      pointer-events: none;
+    }
+
+    .hero-subtitle {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    /* بخش دسترسی‌های اصلی */
+    .actions-section {
+      padding: 6px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* کارت ویژه تمام‌عرض (مدیریت فروش) */
+    .featured-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--bg-featured-start) 0%, var(--bg-featured-end) 100%);
+      border: 1.5px solid var(--primary-border);
+      box-shadow: 0 8px 22px rgba(245, 166, 35, 0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .featured-card:active {
+      transform: scale(0.985);
+    }
+
+    .featured-chevron {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .chevron-icon {
+      width: 11px;
+      height: 11px;
+      border-top: 3.5px solid var(--primary);
+      border-right: 3.5px solid var(--primary);
+      transform: rotate(45deg);
+      margin-left: 2px;
+    }
+
+    .featured-info {
+      flex: 1;
+      text-align: right;
+    }
+
+    .featured-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+
+    .featured-subtitle {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .featured-icon-wrap {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background-color: var(--primary-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .featured-icon-wrap img {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+    }
+
+    /* شبکه ۲×۲ دسترسی‌های اصلی */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .grid-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid #F3F4F6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 122px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .grid-card:active {
+      transform: scale(0.975);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      text-align: right;
+    }
+
+    .card-icon-circle {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background-color: var(--primary-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-icon-circle img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+    }
+
+    .card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-chevron {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: #FFF4EC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-chevron .chevron-icon {
+      width: 11px;
+      height: 11px;
+      border-width: 3.5px;
+    }
+
+    .card-subtitle {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+      text-align: left;
+      flex: 1;
+    }
+
+    /* ===========================
+       نوار ناوبری پایین مشترک (Shared Bottom Nav)
+    =========================== */
+    .bottom-nav-wrapper {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 20px);
+      max-width: calc(var(--max-app-width) - 20px);
+      z-index: 200;
+    }
+
+    .bottom-nav {
+      height: var(--nav-height);
+      background-color: #FFFFFF;
+      border-radius: var(--radius-nav);
+      box-shadow: var(--shadow-nav);
+      border: 1px solid #F1F2F4;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 6px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 100%;
+      border-radius: 24px;
+      color: #374151;
+      transition: all 0.2s ease;
+    }
+
+    /* خط جداکننده بین گزینه‌های غیرفعال */
+    .nav-item:not(:last-child):not(.active)::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 22%;
+      height: 56%;
+      width: 1px;
+      background-color: #E5E7EB;
+    }
+
+    .nav-item.hide-divider::after {
+      display: none !important;
+    }
+
+    .nav-item img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* حالت فعال (خانه) */
+    .nav-item.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-radius: 26px;
+      box-shadow: var(--shadow-active);
+      transform: translateY(-2px);
+    }
+
+    .nav-item.active img {
+      width: 26px;
+      height: 26px;
+    }
+
+    /* بهینه‌سازی برای صفحه‌نمایش‌های بسیار کوچک */
+    @media (max-width: 360px) {
+      .hero-title {
+        font-size: 21px;
+      }
+      .featured-icon-wrap {
+        width: 74px;
+        height: 74px;
+      }
+      .featured-icon-wrap img {
+        width: 56px;
+        height: 56px;
+      }
+      .featured-title {
+        font-size: 18px;
+      }
+      .card-icon-circle {
+        width: 48px;
+        height: 48px;
+      }
+      .card-icon-circle img {
+        width: 32px;
+        height: 32px;
+      }
+      .card-title {
+        font-size: 13px;
+      }
+      .nav-label {
+        font-size: 9.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- هدر مشترک -->
+    <header class="app-header">
+      <a href="index.html" class="header-brand" aria-label="همیار کانال">
+        <img 
+          src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/brand_logo.jpeg" 
+          alt="لوگوی همیار کانال" 
+          class="brand-logo"
+        >
+        <div class="brand-text">
+          <span class="brand-title">همیار کانال</span>
+          <span class="brand-subtitle">دستیار فروش و مدیریت کانال‌های ایتا</span>
+        </div>
+      </a>
+
+      <a href="profile.html" class="header-profile" aria-label="پروفایل کاربری">
+        <img 
+          src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/02_avatar_placeholder.png" 
+          alt="پروفایل"
+        >
+      </a>
+    </header>
+
+    <!-- محتوای اصلی -->
+    <main class="main-content">
+      <!-- بخش Hero -->
+      <section class="hero-section">
+        <div class="hero-title-wrap">
+          <img 
+            src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/01_three_orange_lines.png" 
+            alt="" 
+            class="hero-lines-decor"
+            aria-hidden="true"
+          >
+          <h1 class="hero-title">مدیریت کانالت، ساده‌تر از همیشه!</h1>
+          <img 
+            src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/02_orange_underline.png" 
+            alt="" 
+            class="hero-underline-decor"
+            aria-hidden="true"
+          >
+        </div>
+        <p class="hero-subtitle">سفارش‌ها را گم نکن، سریع‌تر محتوا بساز و مشتریان بیشتری جذب کن.</p>
+      </section>
+
+      <!-- دسترسی‌های اصلی -->
+      <section class="actions-section" aria-label="دسترسی‌های سریع">
+        <!-- کارت ویژه تمام‌عرض: مدیریت فروش -->
+        <a href="sales.html" class="featured-card">
+          <span class="featured-chevron" aria-hidden="true">
+            <span class="chevron-icon"></span>
+          </span>
+          <div class="featured-info">
+            <h2 class="featured-title">مدیریت فروش</h2>
+            <p class="featured-subtitle">از ثبت اولین سفارش شروع کن</p>
+          </div>
+          <div class="featured-icon-wrap">
+            <img 
+              src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/03_sales_cart_icon.png" 
+              alt="مدیریت فروش"
+            >
+          </div>
+        </a>
+
+        <!-- شبکه ۲×۲ کارت‌ها -->
+        <div class="cards-grid">
+          <!-- ردیف ۱ - راست: شبکه همکاری -->
+          <a href="collaboration.html" class="grid-card">
+            <div class="card-top-row">
+              <h3 class="card-title">شبکه همکاری</h3>
+              <div class="card-icon-circle">
+                <img 
+                  src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/05_network_share_icon.png" 
+                  alt="شبکه همکاری"
+                >
+              </div>
+            </div>
+            <div class="card-bottom-row">
+              <span class="card-chevron" aria-hidden="true">
+                <span class="chevron-icon"></span>
+              </span>
+              <span class="card-subtitle">یافتن کانال همکار</span>
+            </div>
+          </a>
+
+          <!-- ردیف ۱ - چپ: تحلیل و رشد -->
+          <a href="analytics.html" class="grid-card">
+            <div class="card-top-row">
+              <h3 class="card-title">تحلیل و رشد</h3>
+              <div class="card-icon-circle">
+                <img 
+                  src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/04_analytics_chart_icon.png" 
+                  alt="تحلیل و رشد"
+                >
+              </div>
+            </div>
+            <div class="card-bottom-row">
+              <span class="card-chevron" aria-hidden="true">
+                <span class="chevron-icon"></span>
+              </span>
+              <span class="card-subtitle">بررسی عملکرد کانال</span>
+            </div>
+          </a>
+
+          <!-- ردیف ۲ - راست: مدیریت فروش / تبلیغات و رشد -->
+          <a href="sales.html" class="grid-card">
+            <div class="card-top-row">
+              <h3 class="card-title">مدیریت فروش</h3>
+              <div class="card-icon-circle">
+                <img 
+                  src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/07_ads_megaphone_icon.png" 
+                  alt="تبلیغات و رشد"
+                >
+              </div>
+            </div>
+            <div class="card-bottom-row">
+              <span class="card-chevron" aria-hidden="true">
+                <span class="chevron-icon"></span>
+              </span>
+              <span class="card-subtitle">تبلیغات و رشد</span>
+            </div>
+          </a>
+
+          <!-- ردیف ۲ - چپ: تولید محتوا -->
+          <a href="content.html" class="grid-card">
+            <div class="card-top-row">
+              <h3 class="card-title">تولید محتوا</h3>
+              <div class="card-icon-circle">
+                <img 
+                  src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/06_content_pencil_icon.png" 
+                  alt="تولید محتوا"
+                >
+              </div>
+            </div>
+            <div class="card-bottom-row">
+              <span class="card-chevron" aria-hidden="true">
+                <span class="chevron-icon"></span>
+              </span>
+              <span class="card-subtitle">ساخت متن تبلیغاتی</span>
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+
+   
+  </div>
+
+  <script>
+    // تنظیم خودکار وضعیت فعال نوار ناوبری برای استفاده مجدد در سایر صفحات
+    (function () {
+      const currentPath = window.location.pathname.split('/').pop() || 'index.html';
+      const navItems = document.querySelectorAll('.bottom-nav .nav-item');
+
+      navItems.forEach((item, index) => {
+        item.classList.remove('active', 'hide-divider');
+        item.removeAttribute('aria-current');
+
+        if (item.getAttribute('data-page') === currentPath) {
+          item.classList.add('active');
+          item.setAttribute('aria-current', 'page');
+          if (index > 0) {
+            navItems[index - 1].classList.add('hide-divider');
+          }
+        }
+      });
+
+      // گزارش خطا در صورت در دسترس نبودن هر یک از تصاویر منبع
+      document.querySelectorAll('img').forEach((img) => {
+        img.addEventListener('error', () => {
+          console.warn('تصویر بارگذاری نشد:', img.src);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

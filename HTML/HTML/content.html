@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>تولید محتوا | همیار کانال</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF6B00;
+      --primary-dark: #E65D00;
+      --primary-border: #F5A623;
+      --primary-tint: rgba(255, 107, 0, 0.10);
+      --bg-outer: #EEF0F3;
+      --bg-app: #FFFFFF;
+      --bg-hero-start: #FFF2E0;
+      --bg-output-start: #FFF6E9;
+      --bg-output-end: #FFEBCD;
+      --text-main: #1F2937;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-card: 0 8px 24px rgba(17, 24, 39, 0.055);
+      --shadow-nav: 0 10px 30px rgba(17, 24, 39, 0.09);
+      --header-height: 68px;
+      --nav-height: 76px;
+      --max-app-width: 460px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    a, button, input, textarea {
+      font-family: inherit;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: var(--max-app-width);
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-app);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.06);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* هدر مشترک */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-height);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      direction: rtl;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+      text-align: right;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* بدون خط دور پروفایل */
+    .header-profile {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background-color: transparent;
+      transition: transform 0.2s ease;
+    }
+
+    .header-profile:active {
+      transform: scale(0.94);
+    }
+
+    .header-profile img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* محتوای اصلی */
+    .main-content {
+      flex: 1;
+      padding: 18px 14px calc(var(--nav-height) + 28px);
+      background: linear-gradient(180deg, var(--bg-hero-start) 0%, #FFFFFF 24%, #FFFFFF 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .hero-block {
+      text-align: center;
+      position: relative;
+      padding-top: 10px;
+      padding-bottom: 4px;
+    }
+
+    .hero-title-wrap {
+      position: relative;
+      display: inline-block;
+      padding-right: 20px; /* ایجاد فضا برای اینکه آیکون روی حروف نیفتد */
+    }
+
+    /* تنظیم دقیق و بی‌نقص آیکون جرقه بالای کلمه «برای» بدون تداخل */
+    .spark-decor {
+      position: absolute;
+      top: -14px;
+      right: -10px;
+      width: 24px;
+      height: auto;
+      pointer-events: none;
+    }
+
+    .hero-title {
+      font-size: clamp(16px, 4.4vw, 18.5px);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.35;
+      display: inline;
+    }
+
+    .underline-decor {
+      display: block;
+      width: 140px;
+      height: auto;
+      margin: 4px auto 0;
+      pointer-events: none;
+    }
+
+    /* کارت‌های فرم */
+    .field-pill-card {
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      border-radius: 999px;
+      padding: 10px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .field-pill-card label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-pill-card img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .field-pill-card input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--text-main);
+      text-align: right;
+      min-width: 0;
+    }
+
+    .field-area-card {
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      border-radius: 22px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-area-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .field-area-header img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .field-area-card textarea {
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-main);
+      background: transparent;
+      text-align: right;
+    }
+
+    .selector-card {
+      background: #FFFFFF;
+      border: 1px solid #ECEEF2;
+      border-radius: 22px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .selector-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .selector-title img {
+      width: 21px;
+      height: 21px;
+      object-fit: contain;
+    }
+
+    .chips-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .chip-btn {
+      border: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      border-radius: 999px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .chip-btn.active {
+      background: #FFF4E8;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 3px 10px rgba(255, 107, 0, 0.14);
+    }
+
+    /* دکمه تولید */
+    .btn-generate {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF7A00 0%, #FF5E00 100%);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(255, 107, 0, 0.26);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-generate:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-generate:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-generate img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+    }
+
+    .error-banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #FEE2E2;
+      color: #B91C1C;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* کارت خروجی */
+    .output-card {
+      background: linear-gradient(135deg, var(--bg-output-start) 0%, var(--bg-output-end) 100%);
+      border: 1.5px solid #FDBA74;
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .output-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .output-heading {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .output-heading img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .sample-tag {
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      border: 1px solid #FDBA74;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .output-body-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      direction: rtl;
+    }
+
+    .credit-box {
+      width: 92px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .credit-box img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .credit-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .credit-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .output-textarea {
+      flex: 1;
+      min-height: 92px;
+      background: #FFFFFF;
+      border: 1px solid #F3E8D8;
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+      text-align: right;
+    }
+
+    .output-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .output-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .action-pill {
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .action-pill img {
+      width: 17px;
+      height: 17px;
+      object-fit: contain;
+    }
+
+    .action-pill.save {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 98px;
+      left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: #1F2937;
+      color: #FFFFFF;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 500;
+      opacity: 0;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 380px) {
+      .chips-row {
+        grid-template-columns: 1fr;
+      }
+      .output-body-row {
+        flex-direction: column;
+      }
+      .credit-box {
+        width: 100%;
+        flex-direction: row;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- هدر با پروفایل بدون بوردر -->
+    <header class="app-header">
+      <a href="index.html" class="header-brand" aria-label="همیار کانال">
+        <img
+          src="https://s31.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/خانه/brand_logo.jpeg"
+          alt="لوگوی همیار کانال"
+          class="brand-logo"
+        >
+        <div class="brand-text">
+          <span class="brand-title">تولید محتوا</span>
+          <span class="brand-subtitle">دستیار فروش و مدیریت کانال‌های ایتا</span>
+        </div>
+      </a>
+
+      <a href="profile.html" class="header-profile" aria-label="پروفایل کاربری">
+        <img
+          src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/01_avatar_profile.png"
+          alt="پروفایل"
+        >
+      </a>
+    </header>
+
+    <main class="main-content">
+      <section class="hero-block">
+        <div class="hero-title-wrap">
+          <!-- المنت جرقه‌ای دقیقاً بالای سمت راست کلمه «برای» -->
+          <img
+            src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/03_spark_lines_accent.png"
+            alt=""
+            class="spark-decor"
+            aria-hidden="true"
+          >
+          <h1 class="hero-title">برای محصولت یک متن تبلیغاتی جذاب بساز!</h1>
+          <img
+            src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/04_underline_accent.png"
+            alt=""
+            class="underline-decor"
+            aria-hidden="true"
+          >
+        </div>
+      </section>
+
+      <form id="contentForm" novalidate style="display:flex;flex-direction:column;gap:12px;">
+        <!-- نام محصول یا خدمت -->
+        <div class="field-pill-card">
+          <label for="productName">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/05_product_box.png" alt="">
+            <span>نام محصول یا خدمت</span>
+          </label>
+          <input type="text" id="productName" placeholder="مثلاً: محصول جدید شما" required>
+        </div>
+
+        <!-- ویژگی‌ها و مزایا -->
+        <div class="field-area-card">
+          <label for="featuresInput" class="field-area-header">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/06_list_features.png" alt="">
+            <span>ویژگی‌ها و مزایای محصول</span>
+          </label>
+          <textarea id="featuresInput" rows="2" placeholder="مثلاً کیفیت بالا، قیمت مناسب و ارسال سریع..." required></textarea>
+        </div>
+
+        <!-- نوع محتوا -->
+        <div class="selector-card">
+          <div class="selector-title">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/07_doc_content_type.png" alt="">
+            <span>نوع محتوا</span>
+          </div>
+          <div class="chips-row" id="contentTypeGroup" role="radiogroup" aria-label="نوع محتوا">
+            <button type="button" class="chip-btn active" data-value="معرفی محصول">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/10_star_product_intro.png" alt="">
+              <span>معرفی محصول</span>
+            </button>
+            <button type="button" class="chip-btn" data-value="تبلیغ فروش">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/09_cart_sales_ad.png" alt="">
+              <span>تبلیغ فروش</span>
+            </button>
+            <button type="button" class="chip-btn" data-value="تخفیف ویژه">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/08_gift_discount.png" alt="">
+              <span>تخفیف ویژه</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- لحن محتوا -->
+        <div class="selector-card">
+          <div class="selector-title">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/11_smile_tone.png" alt="">
+            <span>لحن محتوا</span>
+          </div>
+          <div class="chips-row" id="toneGroup" role="radiogroup" aria-label="لحن محتوا">
+            <button type="button" class="chip-btn active" data-value="صمیمی">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/14_heart_friendly.png" alt="">
+              <span>صمیمی</span>
+            </button>
+            <button type="button" class="chip-btn" data-value="رسمی">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/13_briefcase_formal.png" alt="">
+              <span>رسمی</span>
+            </button>
+            <button type="button" class="chip-btn" data-value="ترغیب‌کننده">
+              <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/12_flame_persuasive.png" alt="">
+              <span>ترغیب‌کننده</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="error-banner" id="errorBanner" role="alert"></div>
+
+        <button type="submit" class="btn-generate" id="generateBtn">
+          <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/15_magic_wand_generate.png" alt="">
+          <span id="generateBtnText">تولید متن با هوش مصنوعی</span>
+        </button>
+      </form>
+
+      <!-- بخش خروجی -->
+      <section class="output-card" aria-label="نتیجه تولید محتوا">
+        <div class="output-top">
+          <div class="output-heading">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/16_magic_wand_output.png" alt="">
+            <span>نمونه خروجی متن</span>
+          </div>
+          <span class="sample-tag" id="outputBadge">نمونه آزمایشی</span>
+        </div>
+
+        <div class="output-body-row">
+          <div class="credit-box">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/17_star_credit.png" alt="">
+            <span class="credit-label">اعتبار باقی‌مانده:</span>
+            <span class="credit-value" id="creditValue">۷</span>
+          </div>
+
+          <textarea
+            id="outputText"
+            class="output-textarea"
+            aria-label="متن تولیدشده"
+          >فرصت ویژه! همین حالا از محصول ما خرید کنید و از تخفیف استثنایی بهره‌مند شوید.</textarea>
+        </div>
+
+        <div class="output-actions">
+          <button type="button" class="action-pill" id="copyBtn">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/18_copy_text.png" alt="">
+            <span>کپی متن</span>
+          </button>
+
+          <button type="button" class="action-pill" id="editBtn">
+            <img src="https://s41.uupload.ir/files/hamidkanoon/برنامک%20دستیار%20فروش%20و%20مدریت%20کانال%20های%20ایتا/تولید%20محتوا/19_edit_pencil.png" alt="">
+            <span>ویرایش</span>
+          </button>
+
+          <button type="button" class="action-pill save" id="saveBtn">
+            <span>ذخیره</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const CREDITS_KEY = 'eitaa_ai_credits';
+      const SAVED_KEY = 'eitaa_saved_contents';
+      const DEFAULT_CREDITS = 7;
+
+      let selectedType = 'معرفی محصول';
+      let selectedTone = 'صمیمی';
+
+      const formEl = document.getElementById('contentForm');
+      const productInput = document.getElementById('productName');
+      const featuresInput = document.getElementById('featuresInput');
+      const outputTextEl = document.getElementById('outputText');
+      const errorBannerEl = document.getElementById('errorBanner');
+      const generateBtn = document.getElementById('generateBtn');
+      const generateBtnText = document.getElementById('generateBtnText');
+      const creditValueEl = document.getElementById('creditValue');
+      const toastEl = document.getElementById('toast');
+
+      function toFaDigits(val) {
+        return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2300);
+      }
+
+      function showError(msg) {
+        errorBannerEl.textContent = msg;
+        errorBannerEl.classList.add('show');
+      }
+
+      function clearError() {
+        errorBannerEl.textContent = '';
+        errorBannerEl.classList.remove('show');
+      }
+
+      function getCredits() {
+        const raw = localStorage.getItem(CREDITS_KEY);
+        if (raw === null) {
+          localStorage.setItem(CREDITS_KEY, String(DEFAULT_CREDITS));
+          return DEFAULT_CREDITS;
+        }
+        const parsed = Number(raw);
+        return Number.isFinite(parsed) ? Math.max(0, parsed) : DEFAULT_CREDITS;
+      }
+
+      function setCredits(val) {
+        const safe = Math.max(0, Number(val) || 0);
+        localStorage.setItem(CREDITS_KEY, String(safe));
+        syncCreditsUI();
+      }
+
+      function syncCreditsUI() {
+        const credits = getCredits();
+        creditValueEl.textContent = toFaDigits(credits);
+        if (credits <= 0) {
+          generateBtn.disabled = true;
+          generateBtnText.textContent = 'اعتبار هوش مصنوعی تمام شده است';
+          showError('اعتبار هوش مصنوعی شما به پایان رسیده است. امکان تولید متن جدید وجود ندارد.');
+        } else {
+          generateBtn.disabled = false;
+          generateBtnText.textContent = 'تولید متن با هوش مصنوعی';
+        }
+      }
+
+      async function generateSampleContent({ productName, features, contentType, tone }) {
+        await new Promise(resolve => setTimeout(resolve, 750));
+
+        const openings = {
+          'معرفی محصول': `آشنایی با ${productName}؛ انتخابی هوشمند برای اعضای کانال!`,
+          'تبلیغ فروش': `سفارش ${productName} همین حالا در کانال ما فعال شد!`,
+          'تخفیف ویژه': `پیشنهاد محدود و تخفیف ویژه روی ${productName}!`
+        };
+
+        const closings = {
+          'صمیمی': 'خوشحال می‌شویم نظرتان را بنویسید و برای ثبت سفارش پیام بدهید.',
+          'رسمی': 'جهت دریافت مشاوره و ثبت سفارش رسمی با ادمین کانال در ارتباط باشید.',
+          'ترغیب‌کننده': 'ظرفیت محدود است؛ همین الان سفارش خود را قطعی کنید!'
+        };
+
+        return `${openings[contentType] || openings['معرفی محصول']}\nویژگی‌ها: ${features}\n${closings[tone] || closings['صمیمی']}`;
+      }
+
+      function setupChips(groupId, onSelect) {
+        const group = document.getElementById(groupId);
+        group.querySelectorAll('.chip-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            group.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            onSelect(btn.dataset.value);
+          });
+        });
+      }
+
+      setupChips('contentTypeGroup', val => { selectedType = val; });
+      setupChips('toneGroup', val => { selectedTone = val; });
+
+      formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearError();
+
+        const credits = getCredits();
+        if (credits <= 0) {
+          showError('اعتبار هوش مصنوعی تمام شده است.');
+          return;
+        }
+
+        const productName = productInput.value.trim();
+        const features = featuresInput.value.trim();
+
+        if (!productName || !features) {
+          showError('لطفاً نام محصول و ویژگی‌ها/مزایای آن را وارد کنید.');
+          return;
+        }
+
+        generateBtn.disabled = true;
+        generateBtnText.textContent = 'در حال تولید متن...';
+
+        try {
+          const text = await generateSampleContent({
+            productName,
+            features,
+            contentType: selectedType,
+            tone: selectedTone
+          });
+
+          outputTextEl.value = text;
+          document.getElementById('outputBadge').textContent = 'نمونه آزمایشی';
+          setCredits(credits - 1);
+          showToast('متن آزمایشی تولید شد و یک اعتبار کسر گردید.');
+        } catch (err) {
+          showError('خطا در تولید محتوا رخ داد. لطفاً دوباره تلاش کنید.');
+        } finally {
+          syncCreditsUI();
+        }
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', async () => {
+        const text = outputTextEl.value.trim();
+        if (!text) {
+          showToast('متنی برای کپی وجود ندارد.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('متن در کلیپ‌بورد کپی شد.');
+        } catch (e) {
+          outputTextEl.select();
+          document.execCommand('copy');
+          showToast('متن کپی شد.');
+        }
+      });
+
+      document.getElementById('editBtn').addEventListener('click', () => {
+        outputTextEl.focus();
+        outputTextEl.setSelectionRange(outputTextEl.value.length, outputTextEl.value.length);
+        showToast('حالت ویرایش متن فعال شد.');
+      });
+
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        const generatedText = outputTextEl.value.trim();
+        if (!generatedText) {
+          showToast('متن خروجی خالی است.');
+          return;
+        }
+
+        const productName = productInput.value.trim() || 'محصول بدون نام';
+        const item = {
+          id: 'CNT-' + Date.now().toString().slice(-6),
+          productName,
+          generatedText,
+          contentType: selectedType,
+          tone: selectedTone,
+          savedAt: new Date().toISOString()
+        };
+
+        try {
+          const existing = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+          const list = Array.isArray(existing) ? existing : [];
+          list.unshift(item);
+          localStorage.setItem(SAVED_KEY, JSON.stringify(list));
+          showToast('محتوا در لیست ذخیره‌شده‌ها ثبت شد.');
+        } catch (e) {
+          showToast('خطا در ذخیره‌سازی محتوا.');
+        }
+      });
+
+      syncCreditsUI();
+    })();
+  </script>
+</body>
+</html>

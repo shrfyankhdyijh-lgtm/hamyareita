@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سند عملکرد و نیازمندی‌های نرم‌افزار | دستیار هوشمند فروش و رشد</title>
+<style>
+:root{
+  --orange:#f47721;--orange-soft:#fff1e7;--navy:#17324d;--ink:#263445;
+  --muted:#667587;--line:#e5eaf0;--bg:#f5f7fa;--white:#fff;
+  --green:#16845b;--red:#c34242;--blue:#2d6fb7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:2;font-size:14px}
+.wrapper{max-width:1120px;margin:32px auto;padding:0 18px}
+.hero{background:linear-gradient(135deg,#17324d,#254e70);color:#fff;border-radius:20px;padding:34px 38px;margin-bottom:22px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:230px;height:230px;border:35px solid rgba(255,255,255,.06);border-radius:50%;left:-70px;top:-90px}
+.kicker{color:#ffd0ad;font-size:12px;font-weight:bold;letter-spacing:.3px}
+h1{font-size:28px;line-height:1.6;margin:8px 0 4px}
+.hero p{margin:5px 0;color:#e6edf4;max-width:780px}
+.meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.badge{display:inline-block;border-radius:30px;padding:3px 12px;font-size:11px;background:#ffffff1c;color:#fff;border:1px solid #ffffff30}
+.card{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:24px;margin:16px 0;box-shadow:0 4px 16px rgba(25,45,65,.035)}
+h2{font-size:20px;color:var(--navy);margin:0 0 14px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+h3{font-size:16px;color:#254b69;margin:20px 0 8px}
+h4{font-size:14px;margin:14px 0 5px;color:#334b60}
+p{margin:7px 0}
+ul,ol{padding-right:23px;margin:7px 0}
+li{padding:2px 0}
+.note{border-right:4px solid var(--orange);background:var(--orange-soft);padding:12px 15px;border-radius:8px;margin:12px 0}
+.info{border-right:4px solid var(--blue);background:#eef5fc;padding:12px 15px;border-radius:8px;margin:12px 0}
+.success{border-right:4px solid var(--green);background:#edf8f3;padding:12px 15px;border-radius:8px;margin:12px 0}
+.warning{border-right:4px solid #c58a18;background:#fff8e8;padding:12px 15px;border-radius:8px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}
+.tile strong{display:block;color:var(--navy);margin-bottom:4px}
+.small{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:right;vertical-align:top}
+th{background:#f1f5f8;color:#29445c}
+tr:nth-child(even) td{background:#fcfdfe}
+code{direction:ltr;unicode-bidi:embed;background:#f0f3f6;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:12px}
+.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0}
+.step{background:#f1f5f8;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12px}
+.arrow{color:var(--orange);font-weight:bold}
+.pill{display:inline-block;padding:1px 9px;border-radius:20px;font-size:11px;background:#edf1f5;color:#40566b;margin:2px}
+.pill.must{background:#fff0e6;color:#a64c0d}
+.pill.later{background:#edf3fb;color:#285f9b}
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:700px){
+ .wrapper{margin:12px auto;padding:0 10px}.hero{padding:24px 20px}h1{font-size:22px}
+ .card{padding:17px}.grid{grid-template-columns:1fr}table{font-size:11px}th,td{padding:7px}
+}
+@media print{
+ body{background:#fff}.wrapper{max-width:none;margin:0;padding:0}.hero,.card{box-shadow:none;break-inside:avoid}
+ .hero{border-radius:0}.card{border:1px solid #ddd}
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<header class="hero">
+  <div class="kicker">سند نیازمندی‌های محصول و شرح عملکرد</div>
+  <h1>دستیار هوشمند فروش و رشد کسب‌وکارهای آنلاین</h1>
+  <p>شرح عملکرد، صفحات، جریان‌های کاری، داده‌ها، قواعد کسب‌وکار و معیارهای پذیرش نسخه MVP برای پیاده‌سازی با Python و Django.</p>
+  <div class="meta">
+    <span class="badge">نسخه ۱.۰</span>
+    <span class="badge">مبنای پیاده‌سازی Django</span>
+    <span class="badge">رابط فارسی و راست‌چین</span>
+    <span class="badge">Mobile First</span>
+  </div>
+</header>
+
+<section class="card">
+<h2>۱. هدف و محدوده محصول</h2>
+<p>این نرم‌افزار یک ابزار مدیریت و رشد کسب‌وکارهای آنلاین و کانال‌محور است. مخاطب اولیه آن صاحبان کانال‌ها و فروشگاه‌های ایتا هستند؛ با این حال، منطق اصلی محصول باید تا حد امکان مستقل از ایتا باشد تا در آینده بتوان آن را برای بسترهای دیگر نیز توسعه داد.</p>
+<div class="note"><strong>ارزش پیشنهادی:</strong> کمک به صاحب کسب‌وکار برای اینکه سفارش‌ها و محصولاتش را منظم مدیریت کند، عملکرد فروش را بسنجد، محتوای تبلیغاتی بسازد و فرصت‌های همکاری را پیدا کند؛ همه در یک محیط یکپارچه.</div>
+<h3>اهداف اصلی</h3>
+<ul>
+<li>کاهش فراموش‌شدن، گم‌شدن و پیگیری‌نشدن سفارش‌ها.</li>
+<li>نگهداری یک فهرست منظم از محصولات، قیمت‌ها و موجودی.</li>
+<li>نمایش آمار فروش مبتنی بر داده‌های واقعی.</li>
+<li>کمک به تولید محتوای تبلیغاتی متناسب با محصول و کسب‌وکار.</li>
+<li>فراهم‌کردن بستری برای همکاری تبلیغاتی میان کانال‌ها و کسب‌وکارها.</li>
+<li>ایجاد مسیر درآمد اشتراکی از طریق پلن‌های رایگان و پولی.</li>
+</ul>
+<h3>مخاطبان اصلی</h3>
+<div class="grid">
+ <div class="tile"><strong>صاحب فروشگاه پرمشغله</strong><span class="small">سفارش‌های متعدد دارد و به ثبت، پیگیری و کنترل وضعیت سفارش‌ها نیازمند است.</span></div>
+ <div class="tile"><strong>کسب‌وکار در حال رشد</strong><span class="small">می‌خواهد محصولات، مشتریان، موجودی و عملکرد فروش خود را منظم‌تر کند.</span></div>
+ <div class="tile"><strong>مدیر کانال محتوایی یا تبلیغاتی</strong><span class="small">به تولید محتوا و یافتن فرصت‌های همکاری و تبلیغات نیاز دارد.</span></div>
+ <div class="tile"><strong>مدیر چند کانال یا تیم</strong><span class="small">در نسخه‌های بالاتر به مدیریت چند کانال و چند کاربر نیاز خواهد داشت.</span></div>
+</div>
+</section>
+
+<section class="card">
+<h2>۲. ساختار کلی نرم‌افزار و ناوبری</h2>
+<p>نرم‌افزار از شش صفحه اصلی تشکیل می‌شود. پنج صفحه نخستِ عملیاتی از هدر و نوار ناوبری مشترک استفاده می‌کنند. صفحه پروفایل از آیکون پروفایل در هدر باز می‌شود و نوار پایین اصلی را ندارد.</p>
+<table>
+<tr><th>صفحه</th><th>فایل مرجع</th><th>نقش اصلی</th></tr>
+<tr><td>خانه</td><td><code>index.html</code></td><td>نمای کلی محصول و نقطه شروع مسیرهای اصلی</td></tr>
+<tr><td>مدیریت فروش</td><td><code>sales.html</code></td><td>مدیریت سفارش‌ها، محصولات و اطلاعات مشتریان مرتبط</td></tr>
+<tr><td>تحلیل و رشد</td><td><code>analytics.html</code></td><td>گزارش فروش، وضعیت سفارش‌ها و محصولات پرفروش</td></tr>
+<tr><td>تولید محتوا</td><td><code>content.html</code></td><td>ساخت و آماده‌سازی محتوای متنی و تبلیغاتی</td></tr>
+<tr><td>شبکه همکاری</td><td><code>collaboration.html</code></td><td>یافتن و مدیریت فرصت‌های همکاری و تبلیغات</td></tr>
+<tr><td>پروفایل</td><td><code>profile.html</code></td><td>اطلاعات حساب، وضعیت اشتراک و ارتقای پلن</td></tr>
+</table>
+<h3>نوار ناوبری پایین</h3>
+<p>نوار پایین در صفحات اصلی مشترک است و پنج گزینه دارد. ترتیب بصری از راست به چپ:</p>
+<div class="flow">
+ <span class="step">مدیریت فروش</span><span class="arrow">←</span>
+ <span class="step">تحلیل و رشد</span><span class="arrow">←</span>
+ <span class="step">خانه؛ تب مرکزی و برجسته</span><span class="arrow">←</span>
+ <span class="step">تولید محتوا</span><span class="arrow">←</span>
+ <span class="step">شبکه همکاری</span>
+</div>
+<div class="warning">در پیاده‌سازی Django، نوار پایین و هدر باید در قالب مشترک تعریف شوند؛ در هر صفحه دوباره کپی نشوند. صفحه پروفایل از این نوار استفاده نمی‌کند. در فایل‌های صفحه‌ای که به‌عنوان ورودی داده می‌شوند، ظاهر و اجزای مشترک باید بررسی شوند تا از دوباره‌کاری جلوگیری شود.</div>
+</section>
+
+<section class="card">
+<h2>۳. شرح عملکرد صفحه خانه</h2>
+<h3>هدف</h3>
+<p>کاربر در چند ثانیه متوجه شود نرم‌افزار چه کمکی به کسب‌وکارش می‌کند و بتواند سریع وارد ابزار موردنیاز شود.</p>
+<h3>عملکردها</h3>
+<ul>
+<li>نمایش نام و معرفی کوتاه محصول و ارزش پیشنهادی آن.</li>
+<li>نمایش چهار مسیر اصلی: مدیریت فروش، تولید محتوا، شبکه همکاری و تحلیل و رشد.</li>
+<li>هدایت هر کارت یا میان‌بر به صفحه مربوط.</li>
+<li>دسترسی به پروفایل از آیکون پروفایل در هدر.</li>
+<li>نمایش اطلاعات خلاصه یا پیام‌های راهنما، فقط در صورتی که در طراحی صفحه پیش‌بینی شده باشد.</li>
+</ul>
+<h3>رفتار مورد انتظار</h3>
+<ul>
+<li>صفحه باید سریع بارگذاری شود و در موبایل قابل استفاده باشد.</li>
+<li>کلیک روی هر ابزار باید به مسیر درست هدایت شود.</li>
+<li>خانه نباید به داشبورد شلوغی تبدیل شود؛ هدف اصلی آن هدایت روشن کاربر به اقدام بعدی است.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۴. شرح عملکرد صفحه مدیریت فروش</h2>
+<p>مدیریت فروش هسته عملیاتی نسخه MVP است. این صفحه دو نمای هم‌سطح دارد که با انتخاب‌گر داخلی بالای محتوای صفحه جابه‌جا می‌شوند.</p>
+<div class="flow">
+ <span class="step">ورود به مدیریت فروش</span><span class="arrow">←</span>
+ <span class="step">انتخاب سفارش‌ها یا محصولات</span><span class="arrow">←</span>
+ <span class="step">نمایش فقط محتوای نمای انتخاب‌شده</span>
+</div>
+<div class="info">نمای «سفارش‌ها» در ورود اولیه فعال است. نمای محصولات نباید پایین فهرست سفارش‌ها به‌صورت یک بخش طولانی قرار گیرد؛ دو نما جایگزین یکدیگر هستند.</div>
+<h3>۴.۱. نمای سفارش‌ها</h3>
+<h4>ثبت سفارش</h4>
+<ul>
+<li>کاربر بتواند سفارش جدیدی ثبت کند.</li>
+<li>اطلاعات پایه شامل نام مشتری، شماره تماس در صورت وجود، محصول اختیاری، تعداد، توضیحات و تاریخ سفارش باشد.</li>
+<li>در صورت انتخاب محصول، قیمت واحد از اطلاعات محصول در همان لحظه خوانده و در سفارش ذخیره شود.</li>
+<li>مبلغ کل سفارش در سمت سرور محاسبه شود؛ به مبلغ ارسالی مرورگر اعتماد نشود.</li>
+<li>اگر محصول انتخاب نشده باشد، کاربر بتواند نام/شرح سفارش و مبلغ مورد توافق را به شکل دستی وارد کند؛ این رفتار باید با فرم نهایی هماهنگ شود.</li>
+<li>در صورت انتخاب محصول، تعداد نباید از موجودی قابل فروش بیشتر باشد، مگر اینکه سیاست کسب‌وکار بعداً فروش بدون کنترل موجودی را مجاز کند. برای MVP این محدودیت باید در فرم و سمت سرور مشخص و یکسان باشد.</li>
+</ul>
+<h4>فهرست و جست‌وجوی سفارش‌ها</h4>
+<ul>
+<li>نمایش سفارش‌ها با اطلاعات ضروری: شناسه، مشتری، محصول یا شرح سفارش، مبلغ، تاریخ و وضعیت.</li>
+<li>جست‌وجو بر اساس نام مشتری، شماره تماس، نام محصول یا شناسه سفارش.</li>
+<li>فیلتر بر اساس وضعیت سفارش.</li>
+<li>مرتب‌سازی بر اساس جدیدترین یا قدیمی‌ترین سفارش؛ در صورت وجود کنترل در طراحی.</li>
+<li>بازکردن جزئیات سفارش و ویرایش فیلدهای مجاز.</li>
+</ul>
+<h4>وضعیت سفارش</h4>
+<table>
+<tr><th>وضعیت</th><th>معنا</th><th>اثر در گزارش‌ها</th></tr>
+<tr><td>جدید</td><td>سفارش ثبت شده و هنوز پیگیری نشده است.</td><td>در کل سفارش‌ها و سفارش‌های جدید شمارش می‌شود؛ درآمد قطعی نیست.</td></tr>
+<tr><td>در حال پیگیری</td><td>در حال هماهنگی یا انجام است.</td><td>در سفارش‌های در انتظار پیگیری شمارش می‌شود.</td></tr>
+<tr><td>تکمیل‌شده</td><td>سفارش نهایی و تحویل/تسویه طبق تعریف کسب‌وکار انجام شده است.</td><td>در محاسبه مجموع فروش و محصولات پرفروش لحاظ می‌شود.</td></tr>
+<tr><td>لغوشده</td><td>سفارش لغو شده است.</td><td>در تعداد کل سفارش‌ها دیده می‌شود، اما در درآمد و فروش محصول لحاظ نمی‌شود.</td></tr>
+</table>
+<div class="note">برای جلوگیری از ابهام، «مجموع فروش» در نسخه MVP به مجموع مبلغ سفارش‌های دارای وضعیت «تکمیل‌شده» گفته می‌شود؛ این عدد لزوماً معادل سود خالص یا مبلغ تسویه بانکی نیست.</div>
+<h3>۴.۲. نمای محصولات</h3>
+<ul>
+<li>افزودن محصول جدید با نام، قیمت، توضیحات اختیاری، موجودی و تصویر اختیاری.</li>
+<li>مشاهده فهرست محصولات با تصویر کوچک، نام، قیمت، موجودی و وضعیت.</li>
+<li>ویرایش اطلاعات محصول.</li>
+<li>فعال یا غیرفعال‌کردن محصول.</li>
+<li>محصول غیرفعال در ثبت سفارش جدید قابل انتخاب نباشد، اما سوابق سفارش‌های قبلی آن باقی بماند.</li>
+<li>محصول حذف فیزیکی نشود اگر در سفارش‌های قبلی استفاده شده است؛ ترجیحاً از غیرفعال‌سازی یا حذف نرم استفاده شود.</li>
+</ul>
+<h3>۴.۳. ارتباط سفارش و محصول</h3>
+<ul>
+<li>هر سفارش می‌تواند به یک محصول مرتبط باشد یا بدون محصول ثبت شود.</li>
+<li>برای سفارش دارای محصول، شناسه محصول برای ارتباط داده‌ای ذخیره شود.</li>
+<li>نام محصول و قیمت واحد زمان سفارش نیز در سفارش به‌صورت snapshot ذخیره شوند.</li>
+<li>اگر بعداً نام یا قیمت محصول عوض شد، سفارش قدیمی باید همچنان نام و قیمت زمان ثبت را نشان دهد.</li>
+<li>مبلغ کل سفارش برابر قیمت واحد زمان ثبت ضرب‌در تعداد است.</li>
+<li>تغییر وضعیت سفارش باید تاریخ تکمیل را در زمان تغییر به «تکمیل‌شده» ثبت کند. اگر از تکمیل خارج شد، رفتار تاریخ تکمیل باید مشخص و سازگار پیاده‌سازی شود.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۵. شرح عملکرد صفحه تحلیل و رشد</h2>
+<p>این صفحه باید از داده‌های ذخیره‌شده در پایگاه داده گزارش بسازد و هیچ عدد ساختگی را به‌عنوان آمار واقعی نمایش ندهد.</p>
+<h3>شاخص‌های اصلی</h3>
+<table>
+<tr><th>شاخص</th><th>تعریف محاسبه</th></tr>
+<tr><td>کل سفارش‌ها</td><td>تعداد تمام سفارش‌ها، شامل لغوشده‌ها.</td></tr>
+<tr><td>مجموع فروش</td><td>جمع مبلغ سفارش‌های تکمیل‌شده.</td></tr>
+<tr><td>در انتظار پیگیری</td><td>تعداد سفارش‌های جدید به‌علاوه سفارش‌های در حال پیگیری؛ در صورت نمایش جداگانه، تفکیک هر وضعیت حفظ شود.</td></tr>
+<tr><td>تکمیل‌شده</td><td>تعداد سفارش‌هایی که وضعیت فعلی آن‌ها تکمیل‌شده است.</td></tr>
+<tr><td>محصولات پرفروش</td><td>رتبه‌بندی محصولات بر اساس مجموع تعداد فروش‌رفته در سفارش‌های تکمیل‌شده.</td></tr>
+<tr><td>روند فروش</td><td>تجمیع مبلغ سفارش‌های تکمیل‌شده بر اساس روز/هفته/ماه انتخابی؛ برای تاریخ از زمان تکمیل استفاده شود.</td></tr>
+</table>
+<h3>حالت‌های بدون داده</h3>
+<ul>
+<li>اگر هیچ محصولی ثبت نشده: پیام «هنوز محصولی ثبت نکرده‌اید» و دکمه «افزودن محصول» نمایش داده شود.</li>
+<li>دکمه افزودن محصول باید به مسیر نمای محصولات مدیریت فروش هدایت کند؛ برای مثال <code>sales.html?view=products</code> در نسخه HTML و معادل URL نام‌گذاری‌شده در Django.</li>
+<li>اگر محصول وجود دارد اما سفارش تکمیل‌شده‌ای ندارد: پیام «هنوز فروشی برای نمایش ثبت نشده است» نمایش داده شود.</li>
+<li>اگر هیچ سفارشی وجود ندارد، کارت‌ها و نمودارها باید حالت خالی مناسب داشته باشند، نه خطا یا اعداد فرضی.</li>
+</ul>
+<h3>قواعد گزارش</h3>
+<ul>
+<li>لغو سفارش نباید در درآمد یا محصولات پرفروش اثر داشته باشد.</li>
+<li>تغییر وضعیت سفارش از تکمیل‌شده به وضعیت دیگر باید گزارش را به‌روزرسانی کند.</li>
+<li>تعداد وضعیت‌ها باید با کل سفارش‌ها سازگار باشد.</li>
+<li>اگر داده نمودار کافی نیست، نمایش نمودار خالی یا پیام راهنما بهتر از ساخت داده تصادفی است.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۶. شرح عملکرد صفحه تولید محتوا</h2>
+<p>این بخش به کاربر کمک می‌کند برای معرفی محصول یا کسب‌وکار خود محتوای مناسب انتشار تولید کند.</p>
+<h3>ورودی‌های پیشنهادی</h3>
+<ul>
+<li>موضوع یا نام محصول.</li>
+<li>ویژگی‌ها و مزایای محصول.</li>
+<li>مخاطب هدف.</li>
+<li>هدف محتوا؛ مانند معرفی، فروش، اطلاع‌رسانی یا جذب تعامل.</li>
+<li>لحن محتوا؛ مانند رسمی، صمیمی یا تبلیغاتی، در صورت وجود در رابط کاربری.</li>
+<li>نوع خروجی؛ مانند متن پست، کپشن یا متن تبلیغاتی، مطابق گزینه‌های موجود در فایل HTML.</li>
+</ul>
+<h3>رفتار مورد انتظار</h3>
+<ul>
+<li>ورودی‌های ضروری اعتبارسنجی شوند.</li>
+<li>پس از ارسال، وضعیت در حال پردازش نمایش داده شود.</li>
+<li>خروجی در صفحه قابل مشاهده باشد.</li>
+<li>دکمه کپی، متن خروجی را در کلیپ‌بورد قرار دهد و نتیجه کپی را به کاربر اطلاع دهد.</li>
+<li>در صورت خطا، پیام قابل فهم نمایش داده شود و ورودی کاربر از بین نرود.</li>
+<li>در صورت امکان، تاریخچه خروجی‌ها در نسخه‌های بعدی قابل ذخیره باشد؛ این مورد برای MVP الزامی نیست مگر در فایل طراحی فعلی تعهد شده باشد.</li>
+</ul>
+<div class="warning">اتصال به مدل زبانی و API واقعی در فاز اول الزامی نیست. اگر از خروجی نمونه یا شبیه‌سازی استفاده می‌شود، باید واضحاً «آزمایشی» باشد. کلید API فقط در Backend و متغیر محیطی نگهداری شود.</div>
+<h3>اعتبار هوش مصنوعی</h3>
+<p>پلن‌ها سهمیه ماهانه اعتبار هوش مصنوعی دارند. مقدار مصرف هر عملیات باید در Backend کنترل شود. فرض اولیه این است که هر خروجی متنی استاندارد یک اعتبار مصرف کند؛ این قاعده تا زمان مشخص‌شدن هزینه واقعی سرویس، قطعی نیست.</p>
+</section>
+
+<section class="card">
+<h2>۷. شرح عملکرد صفحه شبکه همکاری</h2>
+<p>هدف این بخش ایجاد مسیر همکاری میان صاحبان کانال‌ها و کسب‌وکارها، به‌ویژه برای تبادل تبلیغات و اجرای کمپین است.</p>
+<h3>قابلیت‌های هدف</h3>
+<ul>
+<li>ثبت معرفی کانال یا کسب‌وکار توسط صاحب حساب.</li>
+<li>نمایش فهرست فرصت‌های همکاری یا کانال‌های معرفی‌شده.</li>
+<li>مشاهده جزئیات هر فرصت، از جمله موضوع، مخاطب، نوع همکاری و شرایط پیشنهادی، در صورت وجود.</li>
+<li>ثبت درخواست همکاری برای یک فرصت.</li>
+<li>مشاهده وضعیت درخواست‌های ارسال‌شده و دریافتی.</li>
+<li>تعریف کمپین تبلیغاتی یا تبادل تبلیغاتی در نسخه توسعه‌یافته.</li>
+</ul>
+<h3>وضعیت‌های پیشنهادی درخواست همکاری</h3>
+<p><span class="pill">در انتظار پاسخ</span><span class="pill">پذیرفته‌شده</span><span class="pill">ردشده</span><span class="pill">لغوشده</span></p>
+<h3>مرزبندی نسخه MVP</h3>
+<ul>
+<li>اگر فایل HTML فقط ظاهر یا فهرست نمونه دارد، ابتدا همان تجربه بصری حفظ شود.</li>
+<li>برای نسخه اولیه می‌توان ثبت فرصت و درخواست همکاری ساده را پیاده‌سازی کرد، مشروط بر اینکه زمان و پیچیدگی پروژه اجازه دهد.</li>
+<li>ارتباط خودکار با ایتا، ارسال پیام در ایتا و تأیید هویت کانال از طریق API، خارج از محدوده فاز اول است.</li>
+<li>اطلاعات نمونه باید با برچسب آزمایشی مشخص شوند.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۸. شرح عملکرد صفحه پروفایل و اشتراک</h2>
+<h3>اطلاعات حساب</h3>
+<ul>
+<li>نمایش اطلاعات پایه حساب کاربر.</li>
+<li>نمایش پلن فعال.</li>
+<li>نمایش وضعیت یا میزان مصرف سهمیه‌های پلن، در صورت وجود در طراحی.</li>
+<li>دسترسی به تنظیمات حساب یا خروج، فقط در صورت پشتیبانی از روش احراز هویت انتخاب‌شده.</li>
+</ul>
+<h3>پلن‌های اشتراک</h3>
+<table>
+<tr><th>ویژگی</th><th>رایگان</th><th>پایه</th><th>حرفه‌ای</th><th>مکس</th></tr>
+<tr><td>تعداد فروشگاه/کانال</td><td>۱</td><td>۱</td><td>۱</td><td>۳</td></tr>
+<tr><td>تعداد کاربران</td><td>۱</td><td>۱</td><td>۳</td><td>۱۰</td></tr>
+<tr><td>سفارش در ماه</td><td>۳۰</td><td>۲۰۰</td><td>۱۰۰۰</td><td>۵۰۰۰</td></tr>
+<tr><td>اعتبار AI در ماه</td><td>۱۰</td><td>۱۰۰</td><td>۵۰۰</td><td>۱۵۰۰</td></tr>
+<tr><td>قیمت</td><td>رایگان</td><td>به‌زودی</td><td>به‌زودی</td><td>به‌زودی</td></tr>
+</table>
+<p>پلن حرفه‌ای در رابط کاربری می‌تواند با برچسب «پیشنهاد ویژه» برجسته شود.</p>
+<div class="warning">اعداد جدول، فرضیه اولیه محصول هستند و پیش از عرضه باید با هزینه سرویس‌ها، رفتار مشتری و مدل درآمدی اعتبارسنجی شوند. پرداخت آنلاین و ارتقای واقعی اشتراک تا زمان انتخاب درگاه و سیاست فروش پیاده‌سازی نشود.</div>
+<h3>قواعد پلن</h3>
+<ul>
+<li>محدودیت سفارش ماهانه باید در Backend کنترل شود، نه فقط با مخفی‌کردن دکمه در Frontend.</li>
+<li>اعتبار AI باید در سمت سرور محاسبه و کسر شود.</li>
+<li>محدودیت تعداد کانال و کاربران در فازهای بعدی اعمال می‌شود؛ در MVP می‌توان مدل داده و محل کنترل را آماده کرد، اما قابلیت چندکاربره کامل لازم نیست.</li>
+<li>در صورت رسیدن به سقف پلن، پیام روشن درباره محدودیت و مسیر ارتقا نمایش داده شود.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۹. مدل داده و ارتباط موجودیت‌ها</h2>
+<p>مدل‌ها باید با Django ORM ساخته شوند. در نسخه اولیه SQLite استفاده شود و ساختار به‌گونه‌ای باشد که انتقال به PostgreSQL نیازمند بازنویسی منطق برنامه نباشد.</p>
+<h3>مدل‌های پایه</h3>
+<table>
+<tr><th>مدل</th><th>فیلدهای کلیدی پیشنهادی</th><th>نکته مهم</th></tr>
+<tr><td>User</td><td>کاربر Django و اطلاعات پایه حساب</td><td>برای توسعه، از سیستم کاربر استاندارد Django یا مدل سفارشی از ابتدا با تصمیم آگاهانه استفاده شود.</td></tr>
+<tr><td>Product</td><td>owner، name، price، description، stock، image، is_active، created_at، updated_at</td><td>قیمت با DecimalField ذخیره شود.</td></tr>
+<tr><td>Order</td><td>owner، product اختیاری، customer_name، phone، product_name_snapshot، unit_price_snapshot، quantity، total_price، order_date، status، description، completed_at، created_at</td><td>نام و قیمت snapshot برای حفظ سابقه سفارش ذخیره شوند.</td></tr>
+<tr><td>Plan</td><td>name، limits، features، price، is_active</td><td>تعریف پلن‌ها از منطق ثابت صفحات جدا باشد.</td></tr>
+<tr><td>Subscription</td><td>user، plan، status، start_at، end_at، usage counters</td><td>در MVP می‌تواند ساده باشد و پرداخت واقعی نداشته باشد.</td></tr>
+<tr><td>ContentGeneration</td><td>user، input، output، status، created_at، credits_used</td><td>ذخیره تاریخچه برای MVP اختیاری است.</td></tr>
+<tr><td>CollaborationOpportunity</td><td>owner، title، description، category، conditions، status، created_at</td><td>در صورت پیاده‌سازی شبکه همکاری در MVP.</td></tr>
+<tr><td>CollaborationRequest</td><td>opportunity، requester، message، status، created_at</td><td>در صورت پیاده‌سازی درخواست همکاری در MVP.</td></tr>
+</table>
+<h3>روابط اصلی</h3>
+<div class="flow">
+ <span class="step">User</span><span class="arrow">← یک به چند →</span><span class="step">Product</span>
+</div>
+<div class="flow">
+ <span class="step">User</span><span class="arrow">← یک به چند →</span><span class="step">Order</span>
+</div>
+<div class="flow">
+ <span class="step">Product</span><span class="arrow">← اختیاری در سفارش →</span><span class="step">Order</span>
+</div>
+<div class="flow">
+ <span class="step">User</span><span class="arrow">←</span><span class="step">Subscription</span><span class="arrow">→</span><span class="step">Plan</span>
+</div>
+<div class="note">تمام داده‌های کسب‌وکار باید مالک مشخص داشته باشند. هر کاربر فقط مجاز به مشاهده و تغییر اطلاعات متعلق به خود باشد. حتی اگر نسخه اول تک‌کاربره است، فیلد مالکیت از ابتدا در مدل‌های اصلی لحاظ شود.</div>
+</section>
+
+<section class="card">
+<h2>۱۰. قواعد عمومی و الزامات فنی</h2>
+<h3>امنیت و صحت داده</h3>
+<ul>
+<li>اعتبارسنجی تمام ورودی‌های مهم در سمت سرور انجام شود.</li>
+<li>در فرم‌های تغییردهنده اطلاعات از POST و CSRF protection استفاده شود.</li>
+<li>کاربر نباید بتواند با تغییر شناسه در URL به اطلاعات کاربر دیگر دسترسی پیدا کند.</li>
+<li>قیمت، مبلغ کل، محدودیت پلن و اعتبار AI در Backend محاسبه و کنترل شوند.</li>
+<li>فایل تصویر محصول از نظر نوع و اندازه اعتبارسنجی شود.</li>
+<li>خطاهای کاربرپسند نمایش داده شوند و جزئیات حساس خطای سرور به کاربر نهایی نشان داده نشود.</li>
+</ul>
+<h3>ساختار پیشنهادی پروژه</h3>
+<pre style="direction:ltr;text-align:left;background:#f4f6f8;padding:15px;border-radius:10px;overflow:auto;font-size:12px;line-height:1.8">project_root/
+├── manage.py
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   └── ...
+├── core/
+│   ├── views.py
+│   ├── urls.py
+│   └── ...
+├── sales/
+│   ├── models.py
+│   ├── views.py
+│   ├── forms.py
+│   ├── urls.py
+│   └── ...
+├── subscriptions/
+├── content_tools/
+├── collaboration/
+├── templates/
+│   ├── base.html
+│   ├── includes/
+│   │   ├── header.html
+│   │   └── bottom_nav.html
+│   ├── core/index.html
+│   ├── sales/sales.html
+│   ├── analytics/analytics.html
+│   ├── content/content.html
+│   ├── collaboration/collaboration.html
+│   └── profile/profile.html
+└── static/
+    ├── css/
+    ├── js/
+    ├── images/
+    └── fonts/</pre>
+<p class="small">این ساختار پیشنهادی است، نه الزام قطعی. پس از بررسی شش فایل، نام‌گذاری و تقسیم Appها باید با اندازه واقعی پروژه هماهنگ شود. می‌توان برای MVP تعداد Appها را کمتر نگه داشت.</p>
+<h3>راهنمای انتقال از HTML به Django</h3>
+<ul>
+<li>HTML هر صفحه به Django Template تبدیل شود.</li>
+<li>اجزای مشترک به base template و include منتقل شوند.</li>
+<li>CSS، JavaScript، تصاویر و فونت‌ها در static قرار بگیرند و با <code>{% load static %}</code> فراخوانی شوند.</li>
+<li>فرم‌ها به endpointهای Django متصل شوند.</li>
+<li>داده‌های واقعی از View/QuerySet به Template فرستاده شوند.</li>
+<li>در محیط توسعه، SQLite استفاده شود.</li>
+<li>از localStorage به‌عنوان منبع اصلی سفارش و محصول استفاده نشود؛ پایگاه داده Django مرجع اصلی باشد.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۱۱. اولویت‌بندی پیاده‌سازی</h2>
+<table>
+<tr><th>اولویت</th><th>بخش</th><th>خروجی مورد انتظار</th></tr>
+<tr><td><span class="pill must">ضروری</span></td><td>راه‌اندازی Django و قالب پایه</td><td>پروژه اجرا شود و شش صفحه با ظاهر فعلی در مسیرهای صحیح باز شوند.</td></tr>
+<tr><td><span class="pill must">ضروری</span></td><td>محصولات و سفارش‌ها</td><td>ثبت، ویرایش، مشاهده و تغییر وضعیت با ذخیره پایدار در SQLite.</td></tr>
+<tr><td><span class="pill must">ضروری</span></td><td>تحلیل و رشد</td><td>گزارش‌های واقعی بر اساس سفارش‌های پایگاه داده.</td></tr>
+<tr><td><span class="pill must">ضروری</span></td><td>پروفایل و پلن نمایشی</td><td>نمایش حساب و چهار سطح اشتراک بدون پرداخت واقعی.</td></tr>
+<tr><td><span class="pill later">مرحله بعد</span></td><td>تولید محتوا</td><td>فرم و جریان تولید محتوا؛ ابتدا بدون API واقعی یا با اتصال آزمایشی مشخص.</td></tr>
+<tr><td><span class="pill later">مرحله بعد</span></td><td>شبکه همکاری</td><td>ثبت و مشاهده فرصت‌ها و درخواست‌های همکاری در محدوده MVP.</td></tr>
+<tr><td><span class="pill later">مرحله بعد</span></td><td>اتصال‌های بیرونی</td><td>احراز هویت ایتا، API هوش مصنوعی، پرداخت و پیام‌رسانی؛ پس از انتخاب سرویس و بررسی مستندات.</td></tr>
+</table>
+<div class="success"><strong>قاعده اجرایی:</strong> ابتدا هسته فروش را به‌درستی بساز. مدیریت محصولات و سفارش‌ها، داده اصلی صفحه تحلیل و رشد را تولید می‌کند. پس از پایدارشدن این بخش، امکانات محتوا و شبکه همکاری را تکمیل کن.</div>
+</section>
+
+<section class="card">
+<h2>۱۲. سناریوهای اصلی کاربر از ابتدا تا انتها</h2>
+<h3>سناریو A: ثبت محصول و سفارش</h3>
+<div class="flow">
+ <span class="step">ورود به خانه</span><span class="arrow">←</span>
+ <span class="step">مدیریت فروش</span><span class="arrow">←</span>
+ <span class="step">نمای محصولات</span><span class="arrow">←</span>
+ <span class="step">افزودن محصول</span><span class="arrow">←</span>
+ <span class="step">نمای سفارش‌ها</span><span class="arrow">←</span>
+ <span class="step">ثبت سفارش با محصول</span>
+</div>
+<h3>سناریو B: پیگیری و تکمیل سفارش</h3>
+<div class="flow">
+ <span class="step">مشاهده سفارش جدید</span><span class="arrow">←</span>
+ <span class="step">بررسی جزئیات</span><span class="arrow">←</span>
+ <span class="step">تغییر به در حال پیگیری</span><span class="arrow">←</span>
+ <span class="step">تکمیل سفارش</span><span class="arrow">←</span>
+ <span class="step">به‌روزرسانی گزارش فروش</span>
+</div>
+<h3>سناریو C: بررسی عملکرد فروش</h3>
+<div class="flow">
+ <span class="step">ورود به تحلیل و رشد</span><span class="arrow">←</span>
+ <span class="step">خواندن داده‌های سفارش</span><span class="arrow">←</span>
+ <span class="step">محاسبه KPIها</span><span class="arrow">←</span>
+ <span class="step">نمایش روند و محصولات پرفروش</span>
+</div>
+<h3>سناریو D: تولید محتوای محصول</h3>
+<div class="flow">
+ <span class="step">ورود به تولید محتوا</span><span class="arrow">←</span>
+ <span class="step">ورود مشخصات محصول و هدف</span><span class="arrow">←</span>
+ <span class="step">اعتبارسنجی سهمیه</span><span class="arrow">←</span>
+ <span class="step">تولید/نمایش خروجی</span><span class="arrow">←</span>
+ <span class="step">کپی متن</span>
+</div>
+<h3>سناریو E: درخواست همکاری</h3>
+<div class="flow">
+ <span class="step">ورود به شبکه همکاری</span><span class="arrow">←</span>
+ <span class="step">مشاهده فرصت</span><span class="arrow">←</span>
+ <span class="step">ارسال درخواست</span><span class="arrow">←</span>
+ <span class="step">پیگیری وضعیت درخواست</span>
+</div>
+</section>
+
+<section class="card">
+<h2>۱۳. معیارهای پذیرش و تست موفقیت</h2>
+<p>هر قابلیت زمانی تکمیل‌شده محسوب می‌شود که رفتار مورد انتظار آن عملاً آزمایش شده باشد؛ صرف نمایش ظاهری یک دکمه یا صفحه به معنی تکمیل قابلیت نیست.</p>
+<table>
+<tr><th>شناسه</th><th>آزمون</th><th>نتیجه قابل قبول</th></tr>
+<tr><td>AC-01</td><td>بازکردن شش مسیر صفحه</td><td>هر شش صفحه بدون خطای سرور باز شوند.</td></tr>
+<tr><td>AC-02</td><td>ناوبری بین صفحات</td><td>تمام لینک‌ها به صفحه درست هدایت کنند و تب فعال مشخص باشد.</td></tr>
+<tr><td>AC-03</td><td>افزودن محصول</td><td>محصول ذخیره شود و پس از Refresh باقی بماند.</td></tr>
+<tr><td>AC-04</td><td>ویرایش و غیرفعال‌سازی محصول</td><td>تغییرات ذخیره شوند و محصول غیرفعال برای سفارش جدید قابل انتخاب نباشد.</td></tr>
+<tr><td>AC-05</td><td>ثبت سفارش دارای محصول</td><td>قیمت زمان ثبت و مبلغ کل درست ذخیره شوند.</td></tr>
+<tr><td>AC-06</td><td>ثبت سفارش بدون محصول</td><td>در صورت تکمیل فیلدهای ضروری، سفارش ذخیره شود.</td></tr>
+<tr><td>AC-07</td><td>تغییر قیمت محصول</td><td>قیمت سفارش‌های قدیمی بدون تغییر بماند.</td></tr>
+<tr><td>AC-08</td><td>تغییر وضعیت سفارش</td><td>وضعیت جدید ذخیره و گزارش‌ها به‌روز شوند.</td></tr>
+<tr><td>AC-09</td><td>محاسبه درآمد</td><td>فقط سفارش‌های تکمیل‌شده در مجموع فروش لحاظ شوند.</td></tr>
+<tr><td>AC-10</td><td>محاسبه محصولات پرفروش</td><td>فقط تعداد فروش در سفارش‌های تکمیل‌شده مبنای رتبه‌بندی باشد.</td></tr>
+<tr><td>AC-11</td><td>حالت بدون داده</td><td>پیام راهنما نمایش داده شود و صفحه بدون خطا بماند.</td></tr>
+<tr><td>AC-12</td><td>محدودیت پلن</td><td>سقف سفارش و اعتبار در سمت سرور کنترل شود.</td></tr>
+<tr><td>AC-13</td><td>امنیت مالکیت</td><td>کاربر نتواند داده کاربر دیگر را با تغییر URL مشاهده یا ویرایش کند.</td></tr>
+<tr><td>AC-14</td><td>نمایش موبایل</td><td>صفحات در عرض موبایل بدون اسکرول افقی ناخواسته و با کنترل‌های قابل لمس نمایش داده شوند.</td></tr>
+</table>
+<h3>تست‌های فنی پیشنهادی</h3>
+<ul>
+<li>اجرای <code>python manage.py check</code> و رفع خطاهای تنظیمات.</li>
+<li>اجرای <code>python manage.py makemigrations</code> و <code>python manage.py migrate</code> برای ساخت پایگاه داده.</li>
+<li>اجرای <code>python manage.py test</code> برای تست‌های خودکار.</li>
+<li>بررسی فرم‌های نامعتبر، فیلدهای خالی، قیمت منفی، تعداد صفر و شناسه‌های نامعتبر.</li>
+<li>بررسی خطاهای Console مرورگر و درخواست‌های ناموفق شبکه.</li>
+<li>بررسی ذخیره ماندگار داده پس از توقف و راه‌اندازی مجدد سرور.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۱۴. موارد خارج از محدوده نسخه اول</h2>
+<p>موارد زیر در نسخه اولیه نباید بدون تصمیم و تأیید جداگانه به پروژه اضافه شوند:</p>
+<ul>
+<li>احراز هویت واقعی از طریق ایتا و اتصال به APIهای اختصاصی آن.</li>
+<li>پرداخت آنلاین، تمدید خودکار اشتراک و صدور صورتحساب واقعی.</li>
+<li>اتصال قطعی به سرویس پولی هوش مصنوعی و مصرف اعتبار واقعی.</li>
+<li>ارسال خودکار پیام یا تبلیغ در ایتا.</li>
+<li>مدیریت کامل تیم، نقش‌ها و سطح دسترسی پیچیده.</li>
+<li>کمپین چندکاناله و اتصال هم‌زمان به چند پیام‌رسان.</li>
+<li>اپلیکیشن موبایل بومی؛ نسخه فعلی وب‌محور و مناسب نمایش در محیط مینی‌اپ است.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>۱۵. دستور استفاده از این سند برای هوش مصنوعی برنامه‌نویس</h2>
+<p>این فایل باید همراه شش فایل HTML اصلی و تمام منابع وابسته آن‌ها به هوش مصنوعی داده شود. فایل‌های HTML مرجع طراحی و اجزای واقعی رابط کاربری هستند؛ این سند مرجع منطق کسب‌وکار، جریان‌های کاربری و رفتار مورد انتظار نرم‌افزار است.</p>
+<div class="note">
+<strong>دستور اجرایی:</strong>
+<ul>
+<li>ابتدا هر شش فایل HTML و منابع وابسته را بررسی کن؛ فرض نکن تمام قابلیت‌های شرح‌داده‌شده از قبل در HTML پیاده‌سازی شده‌اند.</li>
+<li>اگر ظاهر یا نام یک کنترل با این سند تفاوت دارد، تفاوت را گزارش کن و بدون هماهنگی طراحی را تغییر نده.</li>
+<li>اگر رفتار یک قابلیت در فایل‌ها مبهم است، قبل از پیاده‌سازی فرض خود را اعلام کن.</li>
+<li>ابتدا ساختار و نقشه راه را ارائه بده و سپس مرحله‌به‌مرحله Django را آموزش بده.</li>
+<li>در هر مرحله کد کامل، مسیر فایل، دستور اجرا و تست موفقیت ارائه کن.</li>
+<li>پس از هر مرحله متوقف شو و منتظر نتیجه اجرای کاربر بمان.</li>
+</ul>
+</div>
+</section>
+
+<div class="footer">پایان سند — مبنای شرح عملکرد و پیاده‌سازی MVP نرم‌افزار</div>
+</div>
+</body>
+</html>
