@@ -180,6 +180,43 @@ class BottomNavTests(SimpleTestCase):
         html = self.client.get("/").content.decode()
         self.assertIn("/static/css/nav.css", html)
         self.assertIn("/static/js/nav.js", html)
+        self.assertIn("/static/css/shared.css", html)
+
+    def test_shared_header_is_used_on_all_pages(self):
+        for _name, url, _template, _nav in PAGES:
+            with self.subTest(url=url):
+                html = self.client.get(url).content.decode()
+                self.assertIn('class="app-header"', html)
+                self.assertIn('class="header-profile"', html)
+                self.assertIn('class="brand-logo"', html)
+
+        profile_html = self.client.get(PROFILE[1]).content.decode()
+        self.assertIn('class="app-header"', profile_html)
+        self.assertIn('class="header-title"', profile_html)
+
+    def test_header_avatar_ring_is_removed_in_shared_css(self):
+        css = (BASE_DIR / "static" / "css" / "shared.css").read_text(encoding="utf-8")
+        self.assertIn("border: 0 !important", css)
+        self.assertIn("outline: 0 !important", css)
+        self.assertIn("box-shadow: none !important", css)
+        self.assertIn("background: transparent !important", css)
+
+    def test_nav_active_pill_is_shared_and_symmetric(self):
+        css = (BASE_DIR / "static" / "css" / "nav.css").read_text(encoding="utf-8")
+        self.assertIn("border-radius: 24px", css)
+        self.assertIn("transform: none", css)
+        self.assertIn("width: 24px", css)
+        self.assertIn("height: 24px", css)
+
+    def test_all_pages_reserve_the_same_bottom_space(self):
+        css = (BASE_DIR / "static" / "css" / "nav.css").read_text(encoding="utf-8")
+        self.assertEqual(css.count("padding-bottom: calc(var(--nav-height) + 32px)"), 1)
+        self.assertIn("--nav-height: 76px", css)
+
+    def test_home_icon_has_follow_up_todo(self):
+        nav = (BASE_DIR / "templates" / "includes" / "bottom_nav.html").read_text(encoding="utf-8")
+        self.assertIn("TODO", nav)
+        self.assertIn("آیکون مستقل خانه", nav)
 
     def test_nav_icons_use_existing_project_assets_only(self):
         html = self.client.get("/").content.decode()

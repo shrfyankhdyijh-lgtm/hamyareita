@@ -1,0 +1,145 @@
+/* توکن‌ها و اجزای مشترک هدر همهٔ صفحات */
+:root {
+  --brand-orange: #FF6B00;
+  --header-height: 68px;
+  --header-gap: 10px;
+  --brand-logo-size: 46px;
+  --header-avatar-size: 46px;
+  --header-title-size: 20px;
+  --header-subtitle-size: 11px;
+  --card-radius: 20px;
+  --card-shadow: 0 8px 24px rgba(17, 24, 39, 0.055);
+}
+
+.app-header {
+  height: var(--header-height);
+  min-height: var(--header-height);
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-light, #E5E7EB);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--header-gap);
+  direction: rtl;
+  position: relative;
+  z-index: 1;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--header-gap);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand-logo {
+  width: var(--brand-logo-size);
+  height: var(--brand-logo-size);
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(255, 107, 0, 0.22);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  text-align: right;
+}
+
+.brand-title {
+  font-size: var(--header-title-size);
+  font-weight: 800;
+  color: var(--brand-orange);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.brand-subtitle {
+  font-size: var(--header-subtitle-size);
+  font-weight: 500;
+  color: var(--text-muted, #4B5563);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-profile {
+  width: var(--header-avatar-size);
+  height: var(--header-avatar-size);
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 50%;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: transparent !important;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.header-profile img {
+  /* حلقهٔ نارنجی در حاشیهٔ بعضی دارایی‌های موجود است؛ crop کنترل‌شده آن را حذف می‌کند. */
+  width: 150% !important;
+  height: 150% !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.header-profile:active {
+  transform: scale(0.94);
+}
+
+/* پروفایل دکمهٔ بازگشت دارد و آواتار هدر ندارد؛ باقی ابعاد همان توکن مشترک است. */
+.app-header .header-title {
+  font-size: var(--header-title-size);
+  font-weight: 900;
+  color: var(--text-main, #1F2937);
+  white-space: nowrap;
+}
+
+.app-header .back-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #F1F2F4;
+  background: #FFF7ED;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.app-header .back-btn img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+@media (max-width: 360px) {
+  .app-header {
+    padding-inline: 12px;
+  }
+
+  .brand-title {
+    font-size: 19px;
+  }
+
+  .brand-subtitle {
+    font-size: 10px;
+  }
+}

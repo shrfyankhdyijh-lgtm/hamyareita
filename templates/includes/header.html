@@ -19,32 +19,8 @@
       <img src="{{ back_img }}" alt="بازگشت">
     </button>
   </header>
-{% elif variant == "brand-split" %}
-  <header class="app-header">
-    {# سمت راست: لوگو و عنوان‌ها #}
-    <div class="header-right-group">
-      <a href="{% url 'core:home' %}" aria-label="همیار کانال" style="display:flex;">
-        <img
-          src="{{ logo_url }}"
-          alt="لوگوی همیار کانال"
-          class="brand-logo"
-        >
-      </a>
-      <div class="brand-text">
-        <span class="brand-title">{{ title_text }}</span>
-        <span class="brand-subtitle">{{ subtitle_text }}</span>
-      </div>
-    </div>
-
-    {# سمت چپ: پروفایل #}
-    <a href="{% url 'core:profile' %}" class="header-profile" aria-label="پروفایل کاربری">
-      <img
-        src="{{ avatar_img }}"
-        alt="پروفایل"
-      >
-    </a>
-  </header>
 {% else %}
+  {# ساختار واحد هدر پنج صفحهٔ عملیاتی؛ تفاوت تحلیل فقط در متن و دارایی لوگوست. #}
   <header class="app-header">
     <a href="{% url 'core:home' %}" class="header-brand" aria-label="همیار کانال">
       <img

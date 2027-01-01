@@ -10,6 +10,7 @@
   {% block extra_head %}{% endblock %}
   {# استایل اختصاصی هر صفحه، عیناً از فایل HTML فعلی منتقل شده است #}
   {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{% static 'css/shared.css' %}">
   {# استایل نوار ناوبری مشترک؛ بعد از استایل صفحه می‌آید تا توکن‌ها یکدست بمانند #}
   <link rel="stylesheet" href="{% static 'css/nav.css' %}">
 </head>
