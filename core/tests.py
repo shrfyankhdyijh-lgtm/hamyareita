@@ -323,16 +323,23 @@ class ProjectHygieneTests(SimpleTestCase):
         for app in ["core", "sales", "analytics", "content_tools", "collaboration", "subscriptions"]:
             self.assertIn(app, settings.INSTALLED_APPS)
 
-    def test_no_business_models_in_this_phase(self):
+    def test_only_sales_and_subscription_models_exist_in_this_phase(self):
         """
-        فاز ۲ فقط اسکلت است؛ هیچ مدل کسب‌وکاری نباید ساخته شده باشد.
-        (مدل‌های داخلی Django مثل User/Permission استثنا هستند.)
+        فاز جاری فقط مدل‌های فروش (Product/Order) و اشتراک (Plan/Subscription) را
+        می‌سازد؛ مدل‌های محتوا/همکاری/اعلان به فازهای بعد موکول شده‌اند و هنوز
+        نباید وجود داشته باشند. (مدل‌های داخلی Django مثل User استثنا هستند.)
         """
         from django.apps import apps
 
-        project_models = [
-            model
+        expected = {
+            ("sales", "Product"),
+            ("sales", "Order"),
+            ("subscriptions", "Plan"),
+            ("subscriptions", "Subscription"),
+        }
+        found = {
+            (model._meta.app_label, model._meta.object_name)
             for app in ["core", "sales", "analytics", "content_tools", "collaboration", "subscriptions"]
             for model in apps.get_app_config(app).get_models()
-        ]
-        self.assertEqual(project_models, [])
+        }
+        self.assertEqual(found, expected)

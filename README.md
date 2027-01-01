@@ -1,12 +1,18 @@
-# همیار کانال — اسکلت بک‌اند و قالب مشترک (فاز ۲)
+# همیار کانال — بک‌اند Django + DRF
 
 پروژه «همیار کانال» (دستیار فروش و مدیریت کانال‌های ایتا) — برنامک فارسی و راست‌چین
 برای مدیریت سفارش‌ها، محصولات، تحلیل فروش، تولید محتوا و شبکه همکاری.
 
-این مخزن در فاز ۲ به یک اسکلت **Django 5.2 + Django REST Framework** تبدیل شده است:
-شش صفحهٔ استاتیک به قالب‌های Django منتقل شده‌اند و یک کامپوننت مشترک ناوبری پایین
-برای همهٔ صفحات ساخته شده است. **هیچ مدل، API یا منطق کسب‌وکاری در این فاز ساخته نشده**
-و منطق فعلی صفحات (localStorage) دست‌نخورده باقی مانده است.
+وضعیت فعلی مخزن:
+
+- **فاز ۲ سند**: اسکلت **Django 5.2 + Django REST Framework**، انتقال شش صفحهٔ استاتیک
+  به قالب‌های Django و کامپوننت مشترک ناوبری پایین.
+- **فاز ۳ سند (فاز جاری)**: بک‌اند واقعی بخش فروش — مدل‌های `Product`/`Order`،
+  مدل‌های اشتراک `Plan`/`Subscription`، API نسخه‌دار `/api/v1/sales/`، کنترل سقف پلن،
+  مالکیت داده و تست‌ها.
+
+**UI در این فاز تغییر نکرده است**: قالب‌ها، `static/css/*` و `static/js/*` دست‌نخورده‌اند و
+منطق فعلی صفحات (localStorage و mockها) سرجای خود باقی است. اتصال UI به API کار فاز بعد است.
 
 ## پیش‌نیازها
 
@@ -29,10 +35,13 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 # سپس در .env مقدار DJANGO_SECRET_KEY را با یک رشتهٔ تصادفی بلند جایگزین کنید
 
-# ۵) ساخت پایگاه داده (فقط جدول‌های داخلی Django؛ مدل کسب‌وکاری وجود ندارد)
+# ۵) ساخت پایگاه داده (پلن‌ها با data migration بارگذاری می‌شوند)
 python manage.py migrate
 
-# ۶) اجرا
+# ۶) (اختیاری) دادهٔ آزمایشی توسعه
+python manage.py seed_demo
+
+# ۷) اجرا
 python manage.py runserver
 ```
 
@@ -61,6 +70,10 @@ python manage.py test
 | `/collaboration/` | `collaboration:index` | `collaboration/index.html` | شبکه همکاری |
 | `/profile/` | `core:profile` | `core/profile.html` | پروفایل و اشتراک |
 | `/health/` | `health` | — | بررسی سلامت؛ پاسخ `{"status": "ok"}` با کد 200 |
+| `/api/v1/sales/products/` | `sales_api:product-list` | — | فهرست/ایجاد محصول |
+| `/api/v1/sales/orders/` | `sales_api:order-list` | — | فهرست/ثبت سفارش |
+| `/api/v1/sales/customers/` | `sales_api:customers` | — | تجمیع مشتریان |
+| `/api/v1/sales/summary/` | `sales_api:summary` | — | آمار فروش |
 
 ### ریدایرکت مسیرهای قدیمی
 
@@ -75,6 +88,60 @@ python manage.py test
 | `/content.html` | `/content/` |
 | `/collaboration.html` | `/collaboration/` |
 | `/profile.html` | `/profile/` |
+
+## مدل داده (فاز جاری)
+
+| اپ | مدل | نکته |
+|---|---|---|
+| `sales` | `Product` | مالک، نام، قیمت (`Decimal`)، موجودی (۰ = نامشخص)، تصویر اعتبارسنجی‌شده، فعال/غیرفعال |
+| `sales` | `Order` | محصول اختیاری (`SET_NULL`)، snapshot نام و قیمت، تعداد، مبلغ کل محاسبه‌شده در سرور، وضعیت چهارگانه، `completed_at` |
+| `subscriptions` | `Plan` | چهار پلن `free`/`basic`/`pro`/`max` با سقف‌های سند؛ بارگذاری با data migration |
+| `subscriptions` | `Subscription` | پلن، وضعیت، بازهٔ مصرف و شمارنده‌های مصرف |
+
+همهٔ مدل‌های کسب‌وکار `owner` دارند و کوئری‌ها همیشه به مالک درخواست‌کننده محدود می‌شوند
+(دادهٔ کاربر دیگر → `404`). مبالغ با `DecimalField(max_digits=12, decimal_places=0)` ذخیره
+می‌شوند و مبلغ کل صرفاً در سرور محاسبه می‌شود.
+
+### وضعیت‌های سفارش (کد پایدار + برچسب فارسی)
+
+| کد | برچسب | اثر در گزارش |
+|---|---|---|
+| `new` | جدید | در تعداد کل؛ بدون سهم در درآمد |
+| `pending` | در حال پیگیری | در تعداد کل؛ بدون سهم در درآمد |
+| `done` | تکمیل‌شده | تنها منبع درآمد و پرفروش‌ها |
+| `cancelled` | لغوشده | در تعداد کل؛ بدون سهم در درآمد |
+
+## API فروش
+
+قرارداد کامل در `docs/api_sales.md` است. خلاصه:
+
+```
+GET/POST           /api/v1/sales/products/
+GET/PATCH/DELETE   /api/v1/sales/products/<id>/
+POST               /api/v1/sales/products/<id>/toggle/
+GET/POST           /api/v1/sales/orders/
+GET/PATCH/DELETE   /api/v1/sales/orders/<id>/
+POST               /api/v1/sales/orders/<id>/status/
+GET                /api/v1/sales/customers/
+GET                /api/v1/sales/summary/
+```
+
+- همهٔ مسیرها `IsAuthenticated` هستند (SessionAuthentication + CSRF).
+- فهرست‌ها: `{"count", "next", "previous", "results"}` با `page`/`page_size`.
+- خطاها: `{"code", "message", "fields"}` — کدهای مهم: `validation_error`،
+  `plan_limit_reached`، `product_inactive`، `product_not_found`.
+- درآمد و پرفروش‌ها فقط از سفارش‌های `done` محاسبه می‌شوند.
+
+### دادهٔ آزمایشی توسعه
+
+```powershell
+python manage.py seed_demo                 # کاربر demo / رمز demo12345
+python manage.py seed_demo --orders 10    # تعداد سفارش نمونه
+python manage.py seed_demo --reset        # پاک‌کردن دادهٔ همان کاربر نمونه
+```
+
+این ورود آزمایشی توسعه است و ادعای تأیید حساب ایتا نیست؛ ورود واقعی برنامک کار فاز بعد است.
+یادداشت مطالعهٔ مستندات برنامک ایتا در `docs/eitaa_miniapp_notes.md` است.
 
 ## ناوبری پایین مشترک
 
@@ -152,7 +219,14 @@ sales/                  مدیریت فروش
 analytics/              تحلیل و رشد
 content_tools/          تولید محتوا
 collaboration/          شبکه همکاری
-subscriptions/          اشتراک‌ها (خالی؛ برای فازهای بعد)
+subscriptions/          مدل Plan/Subscription، خدمات سقف پلن، تست
+sales/                  صفحه مدیریت فروش + مدل و API محصول/سفارش
+core/api.py             ساختار یکدست خطای API
+core/validators.py      اعتبارسنجی تصویر محصول و شماره موبایل
+core/pagination.py      صفحه‌بندی مشترک API
+core/management/commands/seed_demo.py   دادهٔ آزمایشی توسعه
+docs/eitaa_miniapp_notes.md             یادداشت مستندات برنامک ایتا
+docs/api_sales.md                       قرارداد API فروش
 templates/
   base.html             قالب پایه با بلوک‌های title/extra_head/extra_css/content/extra_js
   includes/header.html  هدر مشترک (سه حالت ظاهری صفحات)
@@ -163,8 +237,13 @@ templates/
 static/
   css/nav.css
   js/nav.js
+  css/shared.css
+subscriptions/migrations/0002_seed_plans.py   بارگذاری چهار پلن با data migration
+sales/migrations/0001_initial.py              جداول Product/Order
+sales/tests/                                  تست‌های محصول/سفارش/گزارش/امنیت/سقف پلن
 tools/migrate_templates.py   ابزار یک‌بارهٔ انتقال HTML به قالب (بازتولید اولیه)
 HTML/HTML/                   فایل‌های استاتیک اصلی — دست‌نخورده و فقط مرجع
+eitaa_docs/                  مرجع مطالعهٔ مستندات ایتا (در مخزن کامیت نمی‌شود)
 ```
 
 ## متغیرهای محیطی
@@ -179,6 +258,7 @@ HTML/HTML/                   فایل‌های استاتیک اصلی — دس�
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | خالی | فهرست با کاما |
 | `DJANGO_LOG_LEVEL` | `INFO` | سطح لاگ کنسول |
 | `DB_ENGINE` | `django.db.backends.sqlite3` | برای PostgreSQL: `django.db.backends.postgresql` |
+| `PRODUCT_IMAGE_MAX_BYTES` | `2097152` | سقف حجم تصویر محصول (۲ مگابایت) |
 
 پایگاه داده پیش‌فرض SQLite است؛ با تغییر `DB_ENGINE` و نصب `psycopg` می‌توان بدون
 بازنویسی منطق برنامه به PostgreSQL منتقل شد.
@@ -193,5 +273,11 @@ HTML/HTML/                   فایل‌های استاتیک اصلی — دس�
 - **فایل‌های مرجع**: پوشهٔ `HTML/HTML` و آرشیوهای `.rar` دست‌نخورده‌اند.
 - **`tools/migrate_templates.py`**: ابزار یک‌بارهٔ انتقال HTML به قالب. پس از این فاز
   قالب‌ها را دستی ویرایش کنید؛ اجرای دوبارهٔ این ابزار ویرایش‌های دستی را بازنویسی می‌کند.
-- **مدل/API**: هیچ مدل، سریالایزر یا endpoint کسب‌وکاری ساخته نشده است؛ DRF فقط در
-  `INSTALLED_APPS` ثبت شده و پیکربندی پایه دارد.
+- **دامنهٔ فاز جاری**: فقط بخش فروش مدل/API دارد. مدل‌های `ContentGeneration`،
+  `CollaborationOpportunity`، `CollaborationRequest` و `Notification` به فازهای بعد
+  موکول شده‌اند؛ احراز هویت ایتا، پرداخت، اتصال واقعی ایتا و AI واقعی هم پیاده نشده‌اند.
+- **بازهٔ مصرف پلن**: در حال حاضر بر مبنای تقویم میلادی است
+  (`subscriptions/periods.py` نقطهٔ واحد تعریف بازه). اگر بازهٔ «ماه شمسی» تأیید شود،
+  فقط همان ماژول تغییر می‌کند.
+- **تصویر محصول**: `ImageField` است و اعتبارسنجی نوع/حجم در سرور انجام می‌شود؛ برای
+  همین مورد `Pillow` به `requirements.txt` اضافه شده است.

@@ -152,6 +152,11 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# سقف حجم تصویر محصول (بایت). قابل تنظیم از محیط؛ پیش‌فرض ۲ مگابایت.
+PRODUCT_IMAGE_MAX_BYTES = int(
+    env("PRODUCT_IMAGE_MAX_BYTES", str(2 * 1024 * 1024))
+)
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ------------------------------------------------------------------- لاگ‌گیری
@@ -179,7 +184,6 @@ LOGGING = {
 }
 
 # ------------------------------------------------------- تنظیمات REST Framework
-# در این فاز هیچ endpoint‌ای ساخته نمی‌شود؛ این پیکربندی پایه فازهای بعد است.
 REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": (
         ["rest_framework.renderers.JSONRenderer", "rest_framework.renderers.BrowsableAPIRenderer"]
@@ -192,7 +196,9 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    # خروجی یکدست خطا: {"code", "message", "fields"} — مستند در docs/api_sales.md
+    "EXCEPTION_HANDLER": "core.api.api_exception_handler",
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPageNumberPagination",
     "PAGE_SIZE": 20,
 }
 

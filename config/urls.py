@@ -13,6 +13,10 @@ urlpatterns = [
     path("content/", include("content_tools.urls")),
     path("collaboration/", include("collaboration.urls")),
 
+    # API نسخه‌دار بخش فروش (فاز ۲ سند: مدل داده و API محصول/سفارش/مشتری/خلاصه).
+    # قرارداد: /api/v1/sales/products/، /api/v1/sales/orders/، customers/، summary/
+    path("api/v1/sales/", include("sales.api_urls")),
+
     # ------------------------------------------------------------------
     # سازگاری با مسیرهای قدیمی *.html نسخه استاتیک (ریدایرکت دائمی 301).
     # پرس‌وجوها (مثل sales.html?view=products) با query_string=True منتقل می‌شوند.
